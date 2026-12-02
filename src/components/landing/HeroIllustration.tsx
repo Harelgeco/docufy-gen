@@ -1,47 +1,91 @@
-import { FileText, Table2, ArrowLeft } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { FileText } from "lucide-react";
 
-const rows = [
-  ["דנה לוי", "12/03"],
-  ["יוסי כהן", "14/03"],
-  ["מיכל אברהם", "20/03"],
+type Rec = Record<"date" | "apt" | "project" | "block" | "company" | "name" | "id" | "floor", string>;
+
+const labels: Rec = {
+  date: "תאריך", apt: "מס דירה", project: "פרויקט", block: "גוש",
+  company: "שם חברה", name: "שם מלא רוכש", id: "ת.ז רוכש", floor: "קומה",
+};
+
+// Made-up sample data only.
+const records: Rec[] = [
+  { date: "12/03/2026", apt: "14", project: "נוף הים", block: "6612", company: "אופק נדל״ן", name: "דנה לוי", id: "034512876", floor: "4" },
+  { date: "14/03/2026", apt: "8", project: "גני העיר", block: "7120", company: "אופק נדל״ן", name: "ישראל ישראלי", id: "025987431", floor: "2" },
+  { date: "20/03/2026", apt: "22", project: "פסגת השרון", block: "6489", company: "אופק נדל״ן", name: "מיכל אברהם", id: "031447295", floor: "7" },
 ];
 
-/** Static illustration with synthetic sample data: template + rows -> documents. */
-export const HeroIllustration = () => (
-  <figure className="relative rounded-xl border border-border bg-card p-5 sm:p-6 shadow-sm" aria-label="המחשה: תבנית Word ונתוני Excel הופכים למסמכים מותאמים">
-    <span className="absolute top-3 left-3 rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">המחשה</span>
-    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4 pt-4">
-      <div className="space-y-3">
-        <div className="rounded-lg border border-border bg-background p-3">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-primary mb-2"><FileText className="w-4 h-4" /> תבנית Word</div>
-          <p className="text-xs leading-6 text-muted-foreground">
-            לכבוד <mark className="rounded bg-accent px-1 text-foreground">&lt;&lt;שם&gt;&gt;</mark><br />
-            תאריך: <mark className="rounded bg-accent px-1 text-foreground">&lt;&lt;תאריך&gt;&gt;</mark>
-          </p>
-        </div>
-        <div className="rounded-lg border border-border bg-background p-3">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-primary mb-2"><Table2 className="w-4 h-4" /> נתוני Excel</div>
-          <table className="w-full text-xs text-muted-foreground">
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r[0]} className="border-t border-border first:border-0">
-                  <td className="py-1">{r[0]}</td><td className="py-1 text-left">{r[1]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+/** Word-like page whose fields all switch together: template, then each record. */
+export const HeroIllustration = () => {
+  const reduce = useReducedMotion();
+  const [step, setStep] = useState(0); // 0 = template
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (reduce || paused) return;
+    const t = setInterval(() => setStep((s) => (s + 1) % (records.length + 1)), 2600);
+    return () => clearInterval(t);
+  }, [reduce, paused]);
+
+  const rec = step === 0 ? null : records[step - 1];
+  const F = ({ k }: { k: keyof Rec }) => (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.mark
+        key={`${k}-${step}`}
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={reduce ? undefined : { opacity: 0 }}
+        transition={{ duration: 0.25 }}
+        className={`rounded px-1 font-semibold ${rec ? "bg-accent/40 text-foreground" : "bg-accent text-primary"}`}
+      >
+        {rec ? rec[k] : `<<${labels[k]}>>`}
+      </motion.mark>
+    </AnimatePresence>
+  );
+
+  const tabs = ["תבנית", ...records.map((r) => r.name)];
+
+  return (
+    <figure
+      className="rounded-xl border border-border bg-muted/60 shadow-lg overflow-hidden"
+      aria-label="המחשה: מסמך Word שהשדות בו מתמלאים לכל רשומה"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <div className="flex items-center gap-2 bg-primary px-3 py-2 text-xs text-primary-foreground">
+        <FileText className="w-4 h-4" aria-hidden="true" />
+        <span>אישור_זכויות.docx</span>
+        <span className="mr-auto rounded-full bg-primary-foreground/15 px-2 py-0.5">המחשה</span>
       </div>
-      <ArrowLeft className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
-      <div className="space-y-2">
-        {rows.map((r) => (
-          <div key={r[0]} className="rounded-lg border border-border bg-background p-2.5 text-xs">
-            <div className="font-semibold text-foreground">לכבוד {r[0]}</div>
-            <div className="text-muted-foreground">תאריך: {r[1]}</div>
-          </div>
+      <div className="flex flex-wrap gap-1.5 px-3 pt-3" role="tablist" aria-label="בחירת רשומה">
+        {tabs.map((t, i) => (
+          <button
+            key={t}
+            role="tab"
+            aria-selected={step === i}
+            onClick={() => { setStep(i); setPaused(true); }}
+            className={`min-h-9 rounded-full px-3 text-xs transition-colors ${step === i ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground border border-border hover:text-foreground"}`}
+          >
+            {t}
+          </button>
         ))}
       </div>
-    </div>
-    <figcaption className="sr-only">דוגמה עם נתונים מומצאים</figcaption>
-  </figure>
-);
+      <div className="p-3 sm:p-4">
+        <div className="mx-auto rounded-sm bg-card px-5 py-6 sm:px-7 sm:py-7 shadow-md text-[11px] sm:text-[13px] leading-7 text-foreground min-h-[300px]">
+          <p className="font-bold text-left">תאריך <F k="date" /></p>
+          <p className="font-bold mt-2">לכל מאן דבעי</p>
+          <p className="mt-2">א.נ.,</p>
+          <p className="mt-3 text-center font-bold underline underline-offset-4">
+            הנדון: אישור זכויות ליחידה מספר <F k="apt" /> בפרויקט "<F k="project" />", גוש <F k="block" />
+          </p>
+          <p className="mt-3">חברת <F k="company" /> (להלן: "<b>החברה</b>"), מאשרת כדלקמן:</p>
+          <p className="mt-1">
+            1. ה"ה <F k="name" />, ת.ז. <F k="id" />, רשום/ה בספרי החברה כבעל/ת זכאות לרישום זכויותיו/ה בדירה מס' <F k="apt" /> בקומה <F k="floor" />.
+          </p>
+        </div>
+      </div>
+      <figcaption className="sr-only">דוגמה עם נתונים מומצאים</figcaption>
+    </figure>
+  );
+};
