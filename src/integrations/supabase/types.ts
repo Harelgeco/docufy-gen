@@ -24,6 +24,7 @@ export type Database = {
           tier: Database["public"]["Enums"]["subscription_tier"]
           usage_month: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           documents_issued?: number
@@ -51,6 +52,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -71,7 +73,7 @@ export type Database = {
     }
     Functions: {
       admin_list_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           banned_until: string
           created_at: string
@@ -84,7 +86,7 @@ export type Database = {
         }[]
       }
       get_issue_usage: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           tier: string
           used: number
