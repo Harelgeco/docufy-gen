@@ -252,7 +252,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
         </DialogHeader>
         <div className="flex-1 min-h-0 grid md:grid-cols-[1fr_260px] gap-4">
           <div ref={paperRef} className="relative overflow-auto rounded-md bg-muted p-4" onMouseUp={onMouseUp}>
-            <div className="mx-auto max-w-[800px] min-h-full bg-card shadow-sm px-10 py-12 text-foreground" dir="auto">
+            <div data-tour="paper" className="mx-auto max-w-[800px] min-h-full bg-card shadow-sm px-10 py-12 text-foreground" dir="auto">
               {paras.map((p) =>
                 p.text.trim() === "" ? <div key={p.id} className="h-3" /> : (
                   <p
@@ -355,11 +355,13 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
         </div>
         {tourOn && onEndTour && paras.length > 0 && (
           <TourHint
-            target={pending ? '[data-tour="field-name"]' : fields.length ? '[data-tour="continue"]' : '[data-tour="mark-text"]'}
-            title={pending ? "תנו לשדה שם ולחצו על הכפתור כדי לשמור אותו" : fields.length ? 'מעולה! לחצו "המשך להפקת מסמכים"' : "לחצו לחיצה כפולה על מילה (או סמנו אותה בעכבר) ותנו לה שם שדה"}
+            target={pending ? '[data-tour="field-name"]' : fields.length >= 4 ? '[data-tour="continue"]' : fields.length ? '[data-tour="paper"], [data-tour="continue"]' : '[data-tour="mark-text"]'}
+            title={pending ? "תנו לשדה שם ולחצו על הכפתור כדי לשמור אותו" : fields.length >= 4 ? 'מעולה! לחצו "המשך להפקת מסמכים"' : fields.length ? "מעולה! אפשר להמשיך ולסמן עוד שדות" : "כאן מגדירים את השדות — המקומות במסמך שיתמלאו בפרטים שתזינו"}
             onClose={onEndTour}
           >
-            {!fields.length && !pending ? 'למשל: סמנו "ישראל ישראלי" וקראו לשדה "שם מלא".' : undefined}
+            {pending ? undefined : fields.length >= 4 ? undefined : fields.length
+              ? <>סמנו גם את תעודת הזהות, הציון והתאריך. לתאריך תנו את השם <b>"תאריך נוכחי"</b> והוא יתמלא אוטומטית. סיימתם? לחצו "המשך להפקת מסמכים".</>
+              : <>גררו את העכבר על <b>כל</b> השם "ישראל ישראלי" (לא רק מילה אחת) וקראו לשדה "שם מלא".<br />לחיצה כפולה מסמנת מילה אחת בלבד.</>}
           </TourHint>
         )}
       </DialogContent>

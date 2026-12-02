@@ -38,7 +38,7 @@ export const ManualDocumentPreview = ({
   const t = translations[language];
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
 
   // Convert base64 data URL to ArrayBuffer for docxtemplater-image-module-free
   const base64DataURLToArrayBuffer = (dataURL: string): ArrayBuffer | false => {
@@ -68,7 +68,7 @@ export const ManualDocumentPreview = ({
 
   useEffect(() => {
     const renderPreview = async () => {
-      // Only render when the panel is actually open (it is closed by default).
+      // Only render when the panel is actually open .
       if (!open) return;
       if (!wordFile || !containerRef.current) return;
 

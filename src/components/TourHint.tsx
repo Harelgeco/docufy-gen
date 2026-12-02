@@ -56,7 +56,8 @@ export function TourHint({ title, children, onClose, floating, className, target
         else if (top + ch > height - 12) top = y - ch - 22;
         left = Math.max(12, Math.min(left, width - cw - 12));
         top = Math.max(12, Math.min(top, height - ch - 12));
-        const next = { x, y, w, h, left, top, cw, ch, width, height };
+        // Whole pixels keep the dimmer panels seamless (no light hairlines between them).
+        const next = { x: Math.floor(x), y: Math.floor(y), w: Math.ceil(w), h: Math.ceil(h), left, top, cw, ch, width, height };
         setLayout((old) => old && Object.keys(next).every((key) => old[key as keyof typeof next] === next[key as keyof typeof next]) ? old : next);
       }
       frame = requestAnimationFrame(update);
@@ -92,12 +93,11 @@ export function TourHint({ title, children, onClose, floating, className, target
   if (!target) return hint;
   return <><span ref={anchor} />{host && layout && createPortal(
     <div className={cn("tour-spotlight pointer-events-none inset-0 z-[60]", host === document.body ? "fixed" : "absolute")}>
-      {[
-        { left: 0, top: 0, width: layout.width, height: layout.y },
-        { left: 0, top: layout.y + layout.h, width: layout.width, height: Math.max(0, layout.height - layout.y - layout.h) },
-        { left: 0, top: layout.y, width: layout.x, height: layout.h },
-        { left: layout.x + layout.w, top: layout.y, width: Math.max(0, layout.width - layout.x - layout.w), height: layout.h },
-      ].map((style, i) => <div key={i} className="tour-dimmer pointer-events-auto absolute" style={style} />)}
+      {/* One dimmer with a cut-out hole: a single layer has no seams between pieces. */}
+      <div
+        className="tour-dimmer pointer-events-auto absolute inset-0"
+        style={{ clipPath: `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${layout.x}px ${layout.y}px, ${layout.x}px ${layout.y + layout.h}px, ${layout.x + layout.w}px ${layout.y + layout.h}px, ${layout.x + layout.w}px ${layout.y}px, ${layout.x}px ${layout.y}px)` }}
+      />
       <div className="absolute rounded-md ring-2 ring-ring" style={{ left: layout.x, top: layout.y, width: layout.w, height: layout.h }} />
       <svg className="absolute inset-0 h-full w-full overflow-visible text-ring" aria-hidden="true">
         <defs><marker id="tour-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10" fill="currentColor" /></marker></defs>

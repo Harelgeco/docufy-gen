@@ -291,8 +291,8 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
           </TourHint>
         )}
         {tourStep === "excel" && !excelGuideOpen && (
-          <TourHint target='[data-tour="excel-upload"], [data-tour="excel-guide"]' title="עכשיו העלו קובץ אקסל ששמות השדות שלכם בכותרות שלו" onClose={endTour}>
-            אפשר ללחוץ על "באיזה מבנה להעלות את האקסל?" כדי לראות דוגמה, או להוריד אקסל מוכן לפי השדות שסימנתם ולמלא אותו. אין קובץ אקסל? אפשר גם למלא את הנתונים ידנית — בלי קובץ.
+          <TourHint target='[data-tour="excel-upload"], [data-tour="excel-guide"]' title="עכשיו העלו קובץ אקסל עם הפרטים" onClose={endTour}>
+            הורידו אקסל מוכן לשדות שלכם, מלאו והעלו. בלי אקסל? מלאו ידנית.
           </TourHint>
         )}
 
