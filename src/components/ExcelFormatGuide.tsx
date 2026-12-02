@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import * as XLSX from "xlsx";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -33,9 +33,10 @@ export function ExampleTable({ headers, rows }: { headers: string[]; rows?: stri
   );
 }
 
-export function ExcelFormatGuide({ fields, language }: { fields: string[]; language: "he" | "en" }) {
+export function ExcelFormatGuide({ fields, language, onOpenChange }: { fields: string[]; language: "he" | "en"; onOpenChange?: (open: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const [personalized, setPersonalized] = useState(false);
+  useEffect(() => { onOpenChange?.(open); }, [open, onOpenChange]);
   const he = language === "he";
   const cols = excelFieldColumns(fields);
   const has = cols.length > 0;

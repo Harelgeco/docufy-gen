@@ -6,6 +6,7 @@ import { Download, ArrowLeft, Tag, Undo2, HelpCircle, RefreshCw } from "lucide-r
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ExampleTable } from "@/components/ExcelFormatGuide";
 import { toast } from "sonner";
+import { TourHint } from "@/components/TourHint";
 import {
   openTemplateSession, listParagraphs, replaceInParagraph, replaceAll, findOccurrences,
   cleanFieldName, buildFile, TemplateSession, BuilderParagraph, UnsafeDocumentError,
@@ -17,6 +18,8 @@ interface Props {
   onOpenChange: (o: boolean) => void;
   onComplete: (file: File) => void;
   language: "he" | "en";
+  tourOn?: boolean;
+  onEndTour?: () => void;
 }
 
 interface Pending { pid: string; part: string; index: number; start: number; end: number; text: string; x: number; y: number }
@@ -84,7 +87,7 @@ const looksLikeDate = (s: string) =>
   new RegExp(`(${HE_MONTHS})`).test(s) ||
   /\b(january|february|march|april|may|june|july|august|september|october|november|december)\b/i.test(s);
 
-export function TemplateBuilder({ file, open, onOpenChange, onComplete, language }: Props) {
+export function TemplateBuilder({ file, open, onOpenChange, onComplete, language, tourOn, onEndTour }: Props) {
   const t = T[language];
   const [session, setSession] = useState<TemplateSession>();
   const [paras, setParas] = useState<BuilderParagraph[]>([]);
@@ -137,12 +140,13 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
     start += lead;
     text = text.trim();
     if (!text) return;
-    const para = paras.find((p) => p.id === a.dataset.pid)!;
+    const para = paras.find((p) => p.id === a.dataset.pid);
+    if (!para || !paperRef.current) return;
     const rect = range.getBoundingClientRect();
-    const box = paperRef.current!.getBoundingClientRect();
+    const box = paperRef.current.getBoundingClientRect();
     setPending({
       pid: para.id, part: para.part, index: para.index, start, end: start + text.length, text,
-      x: rect.left - box.left + rect.width / 2, y: rect.bottom - box.top + paperRef.current!.scrollTop + 6,
+      x: rect.left - box.left + rect.width / 2, y: rect.bottom - box.top + paperRef.current.scrollTop + 6,
     });
     setName("");
   };
@@ -252,6 +256,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
                   <p
                     key={p.id}
                     data-pid={p.id}
+                    data-tour={p.id === (paras.find((para) => para.text.includes("ישראל ישראלי")) ?? paras.find((para) => para.text.trim()))?.id ? "mark-text" : undefined}
                     dir="auto"
                     className={`mb-2 leading-relaxed selection:bg-ring/30 ${p.bold ? "font-semibold" : ""} ${p.location !== "body" ? "text-sm text-muted-foreground" : ""}`}
                     style={{ textAlign: p.align }}
@@ -263,6 +268,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
             </div>
             {pending && (
               <div
+                data-tour="field-name"
                 className="absolute z-10 w-72 -translate-x-1/2 rounded-md border bg-popover p-3 shadow-lg space-y-2"
                 style={{ left: Math.min(Math.max(150, pending.x), (paperRef.current?.clientWidth ?? 600) - 150), top: pending.y }}
                 onMouseUp={(e) => e.stopPropagation()}
@@ -338,10 +344,19 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
                 <Button variant="ghost" size="sm" className="px-2" onClick={undo} disabled={!history.current.length}><Undo2 className="h-4 w-4" />{t.undo}</Button>
                 <Button variant="outline" size="sm" className="px-2" onClick={download} disabled={!fields.length}><Download className="h-4 w-4" />{t.download}</Button>
               </div>
-              <Button size="lg" onClick={finish} disabled={!fields.length}>{t.continue}<ArrowLeft className={`h-4 w-4 ${language === "en" ? "rotate-180" : ""}`} /></Button>
+              <Button data-tour="continue" size="lg" onClick={finish} disabled={!fields.length}>{t.continue}<ArrowLeft className={`h-4 w-4 ${language === "en" ? "rotate-180" : ""}`} /></Button>
             </div>
           </aside>
         </div>
+        {tourOn && onEndTour && paras.length > 0 && (
+          <TourHint
+            target={pending ? '[data-tour="field-name"]' : fields.length ? '[data-tour="continue"]' : '[data-tour="mark-text"]'}
+            title={pending ? "תנו לשדה שם ולחצו על הכפתור כדי לשמור אותו" : fields.length ? 'מעולה! לחצו "המשך להפקת מסמכים"' : "לחצו לחיצה כפולה על מילה (או סמנו אותה בעכבר) ותנו לה שם שדה"}
+            onClose={onEndTour}
+          >
+            {!fields.length && !pending ? 'למשל: סמנו "ישראל ישראלי" וקראו לשדה "שם מלא".' : undefined}
+          </TourHint>
+        )}
       </DialogContent>
     </Dialog>
   );

@@ -37,6 +37,7 @@ All colors MUST be HSL.
     --ring: 186 75% 45%;
 
     --radius: 0.5rem;
+    --tour-dimmer: 206 12% 22%;
     --gold: 186 75% 40%;
     --dropzone: 0 0% 100%;
     --dropzone-border: 208 22% 86%;
@@ -154,6 +155,7 @@ section.docx-preview img, section.docx-wrapper img, section.docx-preview svg, se
 }
 @keyframes tour-spin { to { --tour-angle: 360deg; } }
 .tour-hint-in { animation: tour-hint-in 0.45s ease-out both; }
+.tour-dimmer { background: hsl(var(--tour-dimmer) / 0.72); backdrop-filter: grayscale(1); }
 @keyframes tour-hint-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .fixed.tour-hint-in { animation-name: tour-hint-in-fixed; }
 @keyframes tour-hint-in-fixed { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }

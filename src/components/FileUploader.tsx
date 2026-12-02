@@ -14,6 +14,7 @@ interface FileUploaderProps {
   onEditFile?: () => void;
   editLabel?: string;
   className?: string;
+  tourTarget?: string;
 }
 
 export const FileUploader = ({
@@ -26,6 +27,7 @@ export const FileUploader = ({
   onEditFile,
   editLabel,
   className = "",
+  tourTarget,
 }: FileUploaderProps) => {
   const t = translations[language];
   const [dragDepth, setDragDepth] = useState(0);
@@ -45,6 +47,7 @@ export const FileUploader = ({
 
   return (
     <Card
+      data-tour={tourTarget}
       onDragEnter={(e) => {
         e.preventDefault();
         setDragDepth((d) => d + 1);

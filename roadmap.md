@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add dimmed walkthrough spotlights and arrows; verify upload, field marking, and Excel guidance.
+
 - [ ] Preserve guest preparation and download intent across signup redirects and new-tab email verification.
 - [ ] Test local recovery, cancellation, expiration, and authenticated download resumption.
 

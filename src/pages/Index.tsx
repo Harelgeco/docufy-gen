@@ -31,6 +31,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   const [validatedWordFile, setValidatedWordFile] = useState<File>();
   const nextStepRef = useRef<HTMLDivElement>(null);
   const [builderOpen, setBuilderOpen] = useState(false);
+  const [excelGuideOpen, setExcelGuideOpen] = useState(false);
   const lastScrolledFiles = useRef<[File, File]>();
   const [selectedNames, setSelectedNames] = useState<string[]>(draft?.selectedNames ?? []);
   const [names, setNames] = useState<string[]>([]);
@@ -285,18 +286,13 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
         </div>
 
         {tourStep === "word" && (
-          <TourHint className="mb-4 max-w-2xl mx-auto" title="העלו מסמך Word מוכן משלכם — או התנסו במסמך לדוגמה, וערכו אותו בעצמכם!" onClose={endTour}>
+          <TourHint target='[data-tour="word-upload"]' title="העלו מסמך Word מוכן משלכם — או התנסו במסמך לדוגמה, וערכו אותו בעצמכם!" onClose={endTour}>
             <Button size="sm" className="mt-1" onClick={() => { setWordFile(createSampleDocx()); setBuilderOpen(true); }}>טען מסמך לדוגמה</Button>
           </TourHint>
         )}
-        {tourStep === "excel" && (
-          <TourHint className="mb-4 max-w-2xl mx-auto" title="עכשיו העלו קובץ אקסל ששמות השדות שלכם בכותרות שלו" onClose={endTour}>
+        {tourStep === "excel" && !excelGuideOpen && (
+          <TourHint target='[data-tour="excel-upload"], [data-tour="excel-guide"]' title="עכשיו העלו קובץ אקסל ששמות השדות שלכם בכותרות שלו" onClose={endTour}>
             אפשר ללחוץ על "באיזה מבנה להעלות את האקסל?" כדי לראות דוגמה, או להוריד אקסל מוכן לפי השדות שסימנתם ולמלא אותו.
-          </TourHint>
-        )}
-        {(tourStep === "mark" || tourStep === "marked") && (
-          <TourHint floating title={tourStep === "mark" ? "לחצו לחיצה כפולה על מילה (או סמנו אותה בעכבר) ותנו לה שם שדה" : "מעולה! סמנו עוד שדות, או לחצו \"המשך להפקת מסמכים\""} onClose={endTour}>
-            {tourStep === "mark" ? "למשל: סמנו \"ישראל ישראלי\" וקראו לשדה \"שם מלא\"." : undefined}
           </TourHint>
         )}
 
@@ -304,6 +300,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
         <PrivacyBadge className="mb-4" />
         <div className="grid md:grid-cols-2 gap-x-6 gap-y-2 mb-12 items-stretch">
             <FileUploader
+            tourTarget="excel-upload"
             className={`order-1 min-h-[336px] ${tourStep === "excel" ? "tour-glow" : ""}`}
             title={t.uploadExcel}
             description={t.uploadExcelDesc}
@@ -313,6 +310,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
             language={language}
             />
             <FileUploader
+              tourTarget="word-upload"
               className={`order-3 min-h-[336px] md:order-2 ${tourStep === "word" ? "tour-glow" : ""}`}
               title={t.uploadWord}
               description={t.uploadWordDesc}
@@ -331,14 +329,14 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
                     : "Mark fields on the document"
               }
             />
-          <div className="order-2 md:order-3">
-            <ExcelFormatGuide fields={wordPlaceholders} language={language} />
+          <div data-tour="excel-guide" className="order-2 md:order-3">
+            <ExcelFormatGuide fields={wordPlaceholders} language={language} onOpenChange={setExcelGuideOpen} />
           </div>
           <div className="order-4">
             <ReadyDocumentButton language={language} onPick={(f) => { setWordFile(f); setBuilderOpen(true); }} />
           </div>
         </div>
-        <TemplateBuilder file={wordFile} open={builderOpen} onOpenChange={setBuilderOpen} onComplete={setWordFile} language={language} />
+        <TemplateBuilder file={wordFile} open={builderOpen} onOpenChange={setBuilderOpen} onComplete={setWordFile} language={language} tourOn={tourOn} onEndTour={endTour} />
 
         {/* Column Selection */}
         <div ref={nextStepRef} className="scroll-mt-6">

@@ -1,6 +1,8 @@
-import { ReactNode } from "react";
+import { ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { X, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 interface Props {
   title: string;
@@ -8,19 +10,72 @@ interface Props {
   onClose: () => void;
   floating?: boolean;
   className?: string;
+  target?: string;
 }
 
 /** Temporary guide card for the free-trial walkthrough. */
-export function TourHint({ title, children, onClose, floating, className }: Props) {
-  return (
+export function TourHint({ title, children, onClose, floating, className, target }: Props) {
+  const anchor = useRef<HTMLSpanElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const [host, setHost] = useState<HTMLElement>();
+  const [layout, setLayout] = useState<{ x: number; y: number; w: number; h: number; left: number; top: number; cw: number; ch: number; width: number; height: number }>();
+  useLayoutEffect(() => {
+    if (!target) return;
+    const dialog = anchor.current?.closest<HTMLElement>('[role="dialog"]');
+    setHost(dialog ?? document.body);
+    let frame = 0;
+    let previousTarget: Element | null = null;
+    const update = () => {
+      const element = document.querySelector(target);
+      if (element) {
+        if (element !== previousTarget) {
+          element.scrollIntoView({ block: "center", behavior: "instant" });
+          previousTarget = element;
+        }
+        const origin = dialog?.getBoundingClientRect();
+        const width = origin?.width ?? window.innerWidth;
+        const height = origin?.height ?? window.innerHeight;
+        const elements = [...document.querySelectorAll(target)];
+        const rects = elements.map((item) => {
+          // On narrow screens, spotlight the upload button rather than a tall box,
+          // leaving enough room for the guidance without covering the action.
+          const upload = width < 640 ? item.querySelector("label") : null;
+          return (upload ?? item).getBoundingClientRect();
+        });
+        const rect = { left: Math.min(...rects.map((r) => r.left)), top: Math.min(...rects.map((r) => r.top)), right: Math.max(...rects.map((r) => r.right)), bottom: Math.max(...rects.map((r) => r.bottom)) };
+        const x = Math.max(4, rect.left - (origin?.left ?? 0) - 6);
+        const y = Math.max(4, rect.top - (origin?.top ?? 0) - 6);
+        const w = Math.max(0, Math.min(rect.right - (origin?.left ?? 0) + 6, width - 4) - x);
+        const h = Math.max(0, Math.min(rect.bottom - (origin?.top ?? 0) + 6, height - 4) - y);
+        const cw = Math.min(360, width - 24);
+        const ch = card.current?.offsetHeight ?? 150;
+        let left = x + w / 2 - cw / 2;
+        let top = y + h + 22;
+        if (x >= cw + 32) { left = x - cw - 22; top = y + h / 2 - ch / 2; }
+        else if (width - x - w >= cw + 32) { left = x + w + 22; top = y + h / 2 - ch / 2; }
+        else if (top + ch > height - 12) top = y - ch - 22;
+        left = Math.max(12, Math.min(left, width - cw - 12));
+        top = Math.max(12, Math.min(top, height - ch - 12));
+        const next = { x, y, w, h, left, top, cw, ch, width, height };
+        setLayout((old) => old && Object.keys(next).every((key) => old[key as keyof typeof next] === next[key as keyof typeof next]) ? old : next);
+      }
+      frame = requestAnimationFrame(update);
+    };
+    update();
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+  const hint = (
     <div
+      ref={card}
       dir="rtl"
       role="status"
       className={cn(
-        "tour-hint-in flex items-start gap-3 rounded-xl border border-ring/40 bg-card p-4 text-card-foreground shadow-lg",
-        floating && "pointer-events-auto fixed bottom-4 left-1/2 z-[60] w-[min(92vw,460px)] -translate-x-1/2",
+        "tour-hint-in pointer-events-auto flex items-start gap-3 rounded-lg border border-ring/40 bg-card p-4 text-card-foreground shadow-lg",
+        !target && floating && "fixed bottom-4 left-1/2 z-[60] w-[min(92vw,460px)] -translate-x-1/2",
+        target && "absolute z-10",
         className,
       )}
+      style={target && layout ? { left: layout.left, top: layout.top, width: layout.cw } : undefined}
     >
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
         <Sparkles className="h-4 w-4" />
@@ -29,9 +84,25 @@ export function TourHint({ title, children, onClose, floating, className }: Prop
         <p className="font-semibold text-sm leading-snug">{title}</p>
         {children && <div className="text-sm text-muted-foreground">{children}</div>}
       </div>
-      <button type="button" aria-label="סגור הדרכה" onClick={onClose} className="text-muted-foreground hover:text-foreground">
+       <Button type="button" variant="ghost" size="icon" aria-label="סגור הדרכה" onClick={onClose} className="h-6 w-6 shrink-0 text-muted-foreground">
         <X className="h-4 w-4" />
-      </button>
+       </Button>
     </div>
   );
+  if (!target) return hint;
+  return <><span ref={anchor} />{host && layout && createPortal(
+    <div className={cn("tour-spotlight pointer-events-none inset-0 z-[60]", host === document.body ? "fixed" : "absolute")}>
+      {[
+        { left: 0, top: 0, width: layout.width, height: layout.y },
+        { left: 0, top: layout.y + layout.h, width: layout.width, height: Math.max(0, layout.height - layout.y - layout.h) },
+        { left: 0, top: layout.y, width: layout.x, height: layout.h },
+        { left: layout.x + layout.w, top: layout.y, width: Math.max(0, layout.width - layout.x - layout.w), height: layout.h },
+      ].map((style, i) => <div key={i} className="tour-dimmer pointer-events-auto absolute" style={style} />)}
+      <div className="absolute rounded-md ring-2 ring-ring" style={{ left: layout.x, top: layout.y, width: layout.w, height: layout.h }} />
+      <svg className="absolute inset-0 h-full w-full overflow-visible text-ring" aria-hidden="true">
+        <defs><marker id="tour-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10" fill="currentColor" /></marker></defs>
+        <line x1={layout.left + layout.cw / 2} y1={layout.top + layout.ch / 2} x2={Math.max(layout.x, Math.min(layout.left + layout.cw / 2, layout.x + layout.w))} y2={Math.max(layout.y, Math.min(layout.top + layout.ch / 2, layout.y + layout.h))} stroke="currentColor" strokeWidth="3" markerEnd="url(#tour-arrow)" />
+      </svg>
+      {hint}
+    </div>, host)}</>;
 }
