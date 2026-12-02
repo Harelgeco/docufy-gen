@@ -20,7 +20,7 @@ import { excelHeaderIndex } from "@/lib/excelTemplate";
 import { TourHint } from "@/components/TourHint";
 import { createSampleDocx } from "@/lib/sampleDocx";
 import { Button } from "@/components/ui/button";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useIssueDraft } from "@/lib/useIssueDraft";
 import type { IssueDraft } from "@/lib/issueRecovery";
 
@@ -292,16 +292,17 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
         )}
         {tourStep === "excel" && !excelGuideOpen && (
           <TourHint target='[data-tour="excel-upload"], [data-tour="excel-guide"]' title="עכשיו העלו קובץ אקסל ששמות השדות שלכם בכותרות שלו" onClose={endTour}>
-            אפשר ללחוץ על "באיזה מבנה להעלות את האקסל?" כדי לראות דוגמה, או להוריד אקסל מוכן לפי השדות שסימנתם ולמלא אותו.
+            אפשר ללחוץ על "באיזה מבנה להעלות את האקסל?" כדי לראות דוגמה, או להוריד אקסל מוכן לפי השדות שסימנתם ולמלא אותו. אין קובץ אקסל? אפשר גם למלא את הנתונים ידנית — בלי קובץ.
           </TourHint>
         )}
 
         {/* File Upload Section */}
         <PrivacyBadge className="mb-4" />
         <div className="grid md:grid-cols-2 gap-x-6 gap-y-2 mb-12 items-stretch">
+            <div className={`order-1 flex flex-col gap-2 ${tourStep === "excel" ? "tour-glow" : ""}`}>
             <FileUploader
             tourTarget="excel-upload"
-            className={`order-1 min-h-[336px] ${tourStep === "excel" ? "tour-glow" : ""}`}
+            className="flex-1 min-h-[336px]"
             title={t.uploadExcel}
             description={t.uploadExcelDesc}
             accept=".xlsx,.xls"
@@ -309,6 +310,13 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
             selectedFile={excelFile}
             language={language}
             />
+            <p className="text-center text-sm text-muted-foreground">
+              {t.noExcelHint}{" "}
+              <Link to="/manual" className="font-medium text-primary underline-offset-4 hover:underline">
+                {t.noExcelManualLink}
+              </Link>
+            </p>
+            </div>
             <FileUploader
               tourTarget="word-upload"
               className={`order-3 min-h-[336px] md:order-2 ${tourStep === "word" ? "tour-glow" : ""}`}

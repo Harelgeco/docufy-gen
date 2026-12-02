@@ -23,6 +23,8 @@ export const translations = {
     // File Upload
     uploadExcel: "העלה קובץ אקסל",
     uploadExcelDesc: "גרור ושחרר או לחץ כדי לבחור את קובץ הנתונים שלך",
+    noExcelHint: "אין לכם קובץ אקסל?",
+    noExcelManualLink: "מלאו את הנתונים ידנית",
     uploadWord: "העלה תבנית וורד",
     uploadWordDesc: "גרור ושחרר או לחץ כדי לבחור את התבנית שלך",
     chooseFile: "בחר קובץ",
@@ -99,6 +101,8 @@ export const translations = {
     // File Upload
     uploadExcel: "Upload Excel File",
     uploadExcelDesc: "Drag and drop or click to select your data file",
+    noExcelHint: "No Excel file?",
+    noExcelManualLink: "Enter the data manually",
     uploadWord: "Upload Word Template",
     uploadWordDesc: "Drag and drop or click to select your template",
     chooseFile: "Choose File",

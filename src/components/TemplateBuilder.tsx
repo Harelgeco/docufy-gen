@@ -32,6 +32,7 @@ const T = {
     replace: "הפוך לשדה",
     onlyHere: "רק כאן",
     all: (n: number) => `כל ${n} המופעים`,
+    occurrencesHint: (n: number) => `מצאנו את הטקסט הזה מופיע ${n} פעמים במסמך. תרצו להגדיר את כולם באופן זהה?`,
     fields: "שדות שנוצרו",
     none: "עדיין לא נוצרו שדות",
     continue: "המשך להפקת מסמכים",
@@ -50,6 +51,7 @@ const T = {
     replace: "Make field",
     onlyHere: "Only here",
     all: (n: number) => `All ${n} occurrences`,
+    occurrencesHint: (n: number) => `We found this text in ${n} places. Want to define them all the same way?`,
     fields: "Created fields",
     none: "No fields yet",
     continue: "Continue to generate",
@@ -292,9 +294,12 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
                   </button>
                 )}
                 {occurrences > 1 ? (
-                  <div className="flex gap-2">
-                    <Button size="sm" variant="outline" className="flex-1" onClick={() => apply(false)}>{t.onlyHere}</Button>
-                    <Button size="sm" className="flex-1" onClick={() => apply(true)}>{t.all(occurrences)}</Button>
+                  <div className="space-y-2">
+                    <p className="text-xs leading-snug text-muted-foreground">{t.occurrencesHint(occurrences)}</p>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" className="flex-1" onClick={() => apply(false)}>{t.onlyHere}</Button>
+                      <Button size="sm" className="flex-1" onClick={() => apply(true)}>{t.all(occurrences)}</Button>
+                    </div>
                   </div>
                 ) : (
                   <Button size="sm" className="w-full" onClick={() => apply(false)}><Tag className="h-4 w-4" />{t.replace}</Button>
