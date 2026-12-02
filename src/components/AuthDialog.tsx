@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
+import { isDisposableEmail } from "@/lib/emailPolicy";
 
 export type AuthMode = "login" | "signup";
 
@@ -41,6 +42,10 @@ export const AuthDialog = ({ open, mode, onOpenChange, onModeChange, title, desc
     if (!parsed.success) {
       const f = parsed.error.flatten().fieldErrors;
       setErrors({ email: f.email?.[0], password: f.password?.[0] });
+      return;
+    }
+    if (isSignup && isDisposableEmail(parsed.data.email)) {
+      setErrors({ email: "לא ניתן להירשם עם אימייל זמני. אנא השתמשו בכתובת אישית או של העבודה" });
       return;
     }
     setErrors({});
