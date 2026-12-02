@@ -160,3 +160,7 @@ section.docx-preview img, section.docx-wrapper img, section.docx-preview svg, se
 .fixed.tour-hint-in { animation-name: tour-hint-in-fixed; }
 @keyframes tour-hint-in-fixed { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (prefers-reduced-motion: reduce) { .tour-glow::before { animation: none; background: hsl(var(--ring)); } .tour-hint-in { animation: none; } }
+
+/* In-page anchors (e.g. "איך זה עובד") glide instead of jumping. */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

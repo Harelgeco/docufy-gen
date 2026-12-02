@@ -29,19 +29,11 @@ export const HeroIllustration = () => {
   }, [reduce, paused]);
 
   const rec = step === 0 ? null : records[step - 1];
+
   const F = ({ k }: { k: keyof Rec }) => (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.mark
-        key={`${k}-${step}`}
-        initial={reduce ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={reduce ? undefined : { opacity: 0 }}
-        transition={{ duration: 0.25 }}
-        className={`rounded px-1 font-semibold ${rec ? "bg-accent/40 text-foreground" : "bg-accent text-primary"}`}
-      >
-        {rec ? rec[k] : `<<${labels[k]}>>`}
-      </motion.mark>
-    </AnimatePresence>
+    <span className={`rounded px-1 font-semibold ${rec ? "bg-accent/40 text-foreground" : "bg-accent text-primary"}`}>
+      {rec ? rec[k] : `<<${labels[k]}>>`}
+    </span>
   );
 
   const tabs = ["תבנית", ...records.map((r) => r.name)];
@@ -73,16 +65,26 @@ export const HeroIllustration = () => {
       </div>
       <div className="p-3 sm:p-4">
         <div className="mx-auto rounded-sm bg-card px-5 py-6 sm:px-7 sm:py-7 shadow-md text-[11px] sm:text-[13px] leading-7 text-foreground min-h-[300px]">
-          <p className="font-bold text-left">תאריך <F k="date" /></p>
-          <p className="font-bold mt-2">לכל מאן דבעי</p>
-          <p className="mt-2">א.נ.,</p>
-          <p className="mt-3 text-center font-bold underline underline-offset-4">
-            הנדון: אישור זכויות ליחידה מספר <F k="apt" /> בפרויקט "<F k="project" />", גוש <F k="block" />
-          </p>
-          <p className="mt-3">חברת <F k="company" /> (להלן: "<b>החברה</b>"), מאשרת כדלקמן:</p>
-          <p className="mt-1">
-            1. ה"ה <F k="name" />, ת.ז. <F k="id" />, רשום/ה בספרי החברה כבעל/ת זכאות לרישום זכויותיו/ה בדירה מס' <F k="apt" /> בקומה <F k="floor" />.
-          </p>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={step}
+              initial={reduce ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={reduce ? undefined : { opacity: 0 }}
+              transition={{ duration: reduce ? 0 : 0.3, ease: "easeInOut" }}
+            >
+              <p className="font-bold text-left">תאריך <F k="date" /></p>
+              <p className="font-bold mt-2">לכל מאן דבעי</p>
+              <p className="mt-2">א.נ.,</p>
+              <p className="mt-3 text-center font-bold underline underline-offset-4">
+                הנדון: אישור זכויות ליחידה מספר <F k="apt" /> בפרויקט "<F k="project" />", גוש <F k="block" />
+              </p>
+              <p className="mt-3">חברת <F k="company" /> (להלן: "<b>החברה</b>"), מאשרת כדלקמן:</p>
+              <p className="mt-1">
+                1. ה"ה <F k="name" />, ת.ז. <F k="id" />, רשום/ה בספרי החברה כבעל/ת זכאות לרישום זכויותיו/ה בדירה מס' <F k="apt" /> בקומה <F k="floor" />.
+              </p>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
       <figcaption className="sr-only">דוגמה עם נתונים מומצאים</figcaption>
