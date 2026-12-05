@@ -32,6 +32,7 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   const isMobile = useIsMobile();
   const [params] = useSearchParams();
   const [mobileTour, setMobileTour] = useState(() => params.get("tour") === "1");
+  const [tourIntroDone, setTourIntroDone] = useState(false);
   const endMobileTour = () => { setMobileTour(false); localStorage.setItem("tour-done", "1"); };
 
   const [language, setLanguage] = useState<Language>(() => {
@@ -188,7 +189,17 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
         {wordFile && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-1 space-y-6 min-w-0">
-              {mobileTour && isMobile && (
+              {mobileTour && isMobile && !tourIntroDone && (
+                <TourHint target='[data-tour="manual-preview"]' title="הכנו לכם מסמך לדוגמה — השדות כבר מסומנים" onClose={endMobileTour}>
+                  <p>במחשב מסמנים בעכבר את המקומות שמשתנים בכל מסמך. מהטלפון עשינו את זה בשבילכם — במכתב הזה סימנו:</p>
+                  <div className="my-2 flex flex-wrap gap-1.5">
+                    {placeholders.map((p) => <span key={p} className="rounded bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{`<<${p}>>`}</span>)}
+                  </div>
+                  <p>גללו למטה למסמך וראו איפה כל שדה נמצא — בכל אחד מהם ייכנס הערך שתמלאו.</p>
+                  <Button size="sm" className="mt-3 w-full" onClick={() => setTourIntroDone(true)}>הבנתי, בואו נמלא</Button>
+                </TourHint>
+              )}
+              {mobileTour && isMobile && tourIntroDone && (
                 <TourHint target={allFilled ? '[data-tour="manual-export"]' : undefined} title={allFilled ? "מעולה! עכשיו הפיקו את המסמך" : "מלאו מה ייכנס בכל שדה"} onClose={endMobileTour}>
                   {allFilled ? "לחצו על הפקת PDF או הורדת Word — המסמך ייצא עם הערכים שמילאתם." : "הקלידו שם, תעודת זהות, ציון ותאריך. התצוגה המקדימה למטה תתעדכן בהתאם."}
                 </TourHint>
@@ -215,10 +226,10 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
               />
               </div>
             </div>
-            <div className="lg:col-span-2 min-w-0 overflow-x-auto">
+            <div data-tour="manual-preview" className="lg:col-span-2 min-w-0 overflow-x-auto">
               <ManualDocumentPreview
                 wordFile={wordFile}
-                fieldValues={fieldValues}
+                fieldValues={mobileTour && isMobile && !tourIntroDone ? Object.fromEntries(placeholders.map((p) => [p, `<<${p}>>`])) : fieldValues}
                 language={language}
                 images={images}
               />
