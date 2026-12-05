@@ -215,6 +215,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
     onOpenChange(false);
   };
 
+  const isSample = paras.some((p) => p.text.includes("ישראל ישראלי"));
   const occurrences = pending && session ? findOccurrences(session, pending.text).length : 0;
 
   // Rotate through the tips automatically; the arrows let the user flip manually.
@@ -258,7 +259,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
                   <p
                     key={p.id}
                     data-pid={p.id}
-                    data-tour={p.id === (paras.find((para) => para.text.includes("ישראל ישראלי")) ?? paras.find((para) => para.text.trim()))?.id ? "mark-text" : undefined}
+                    data-tour={p.id === paras.find((para) => para.text.includes("ישראל ישראלי"))?.id ? "mark-text" : undefined}
                     dir="auto"
                     className={`mb-2 leading-relaxed selection:bg-ring/30 ${p.bold ? "font-semibold" : ""} ${p.location !== "body" ? "text-sm text-muted-foreground" : ""}`}
                     style={{ textAlign: p.align }}
@@ -355,12 +356,13 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
         </div>
         {tourOn && onEndTour && paras.length > 0 && (
           <TourHint
-            target={pending ? '[data-tour="field-name"]' : fields.length >= 4 ? '[data-tour="continue"]' : fields.length ? '[data-tour="paper"], [data-tour="continue"]' : '[data-tour="mark-text"]'}
+            target={pending ? '[data-tour="field-name"]' : fields.length >= 4 ? '[data-tour="continue"]' : fields.length ? '[data-tour="paper"], [data-tour="continue"]' : isSample ? '[data-tour="mark-text"]' : '[data-tour="paper"]'}
             title={pending ? "תנו לשדה שם ולחצו על הכפתור כדי לשמור אותו" : fields.length >= 4 ? 'מעולה! לחצו "המשך להפקת מסמכים"' : fields.length ? "מעולה! אפשר להמשיך ולסמן עוד שדות" : "כאן מגדירים את השדות — המקומות במסמך שיתמלאו בפרטים שתזינו"}
             onClose={onEndTour}
           >
             {pending ? undefined : fields.length >= 4 ? undefined : fields.length
               ? <>סמנו גם את תעודת הזהות, הציון והתאריך. לתאריך תנו את השם <b>"תאריך נוכחי"</b> והוא יתמלא אוטומטית. סיימתם? לחצו "המשך להפקת מסמכים".</>
+              : !isSample ? <>גררו את העכבר על טקסט שמשתנה בין מסמך למסמך (למשל שם מלא) ותנו לו שם שדה.<br />לחיצה כפולה מסמנת מילה אחת בלבד.</>
               : <>גררו את העכבר על <b>כל</b> השם "ישראל ישראלי" (לא רק מילה אחת) וקראו לשדה "שם מלא".<br />לחיצה כפולה מסמנת מילה אחת בלבד.</>}
           </TourHint>
         )}
