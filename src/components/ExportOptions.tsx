@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Download, FileText } from "lucide-react";
 import { toast } from "sonner";
 import Docxtemplater from "docxtemplater";
+import { fillOptions } from "@/lib/docxFill";
 import PizZip from "pizzip";
 import { saveAs } from "file-saver";
 import { PDFGenerator } from "@/lib/pdfGenerator";
@@ -86,9 +87,7 @@ export const ExportOptions = ({
           // Fill the template
           const zip = new PizZip(templateData);
           const doc = new Docxtemplater(zip, {
-            paragraphLoop: true,
-            linebreaks: true,
-            delimiters: { start: "<<", end: ">>" },
+            ...fillOptions(),
           });
 
           doc.render(buildTemplateData(rowData, language));
@@ -144,9 +143,7 @@ export const ExportOptions = ({
           // Fill the template - SAME AS WORD EXPORT
           const zip = new PizZip(templateData);
           const doc = new Docxtemplater(zip, {
-            paragraphLoop: true,
-            linebreaks: true,
-            delimiters: { start: "<<", end: ">>" },
+            ...fillOptions(),
           });
 
           doc.render(buildTemplateData(rowData, language));

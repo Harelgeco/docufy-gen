@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
 import Docxtemplater from "docxtemplater";
+import { fillOptions } from "@/lib/docxFill";
 import PizZip from "pizzip";
 import { renderAsync } from "docx-preview";
 import { translations, Language } from "@/lib/translations";
@@ -85,9 +86,7 @@ export const ManualDocumentPreview = ({
         });
 
         const doc = new Docxtemplater(zip, {
-          paragraphLoop: true,
-          linebreaks: true,
-          delimiters: { start: "<<", end: ">>" },
+          ...fillOptions(),
           modules: /\{%[^}]+\}/.test(Object.keys(zip.files).filter((n) => /^word\/.*\.xml$/.test(n)).map((n) => (zip.file(n)?.asText() || "").replace(/<[^>]+>/g, "")).join("")) ? [imageModule] : [],
         });
 

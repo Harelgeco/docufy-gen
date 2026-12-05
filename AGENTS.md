@@ -9,3 +9,5 @@
 - Guests can use the whole app; every PDF/Word download goes through `useIssueGate` (sign-up gate + quota check via `checkIssueAllowance`), so issuing limits live in one place.
 - Before guest authentication, persist the complete export draft and format in local IndexedDB with a 24-hour expiry and opaque return-URL ID; restore both workspaces before mounting exports and atomically claim the intent after session hydration to survive redirects/new tabs without duplicate downloads.
 - Sign-up rejects throwaway email providers via `isDisposableEmail` in src/lib/emailPolicy.ts (tested); extend the domain list there only, so free-quota abuse is blocked in one place.
+- Template building re-serializes only the Word parts whose text was edited, and every fill uses `fillOptions()` from src/lib/docxFill.ts (fresh object: Docxtemplater mutates options; missing values render empty), so headers/footers/drawings stay byte-identical and "undefined" never appears.
+- Preview/PDF rendering draws header/footer shapes from their mc:Fallback pictures, pinned via `pinHeaderDrawings` plus the `.docx-wrapper` CSS in index.css; the Word download is never altered by render prep.

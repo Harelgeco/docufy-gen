@@ -6,6 +6,7 @@ import { ManualExportOptions } from "@/components/ManualExportOptions";
 import { Header } from "@/components/Header";
 import { toast } from "sonner";
 import Docxtemplater from "docxtemplater";
+import { fillOptions } from "@/lib/docxFill";
 import PizZip from "pizzip";
 import { translations, Language } from "@/lib/translations";
 import { UploadedImage } from "@/components/ImageUploader";
@@ -45,9 +46,7 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
       const data = await file.arrayBuffer();
       const zip = new PizZip(data);
       const doc = new Docxtemplater(zip, {
-        paragraphLoop: true,
-        linebreaks: true,
-        delimiters: { start: "<<", end: ">>" },
+        ...fillOptions(),
       });
 
       // Read text directly from every Word part (body, headers, footers),

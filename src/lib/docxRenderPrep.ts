@@ -100,6 +100,39 @@ const fixFlippedPictures = async (zip: PizZip, part: string, xml: string) => {
   return out;
 };
 
+// The renderer cannot draw Word shapes (wps text boxes, lines), so it shows each
+// shape's mc:Fallback picture, which Word saves as an exact image of the box.
+// It only positions anchored drawings that use "wrapNone", measuring from the
+// paragraph's left edge, so in headers/footers we force wrapNone and make the
+// anchoring paragraph left-to-right. Render-only: the Word download is untouched.
+const WRAP_RE = /<wp:(wrapSquare|wrapTight|wrapThrough|wrapTopAndBottom)\b[^>]*?(?:\/>|>[\s\S]*?<\/wp:\1>)/g;
+export const pinHeaderDrawings = (xml: string) => {
+  if (!xml.includes("<wp:anchor")) return xml;
+  let out = xml.replace(/<wp:anchor\b[\s\S]*?<\/wp:anchor>/g, (a) => a.replace(WRAP_RE, "<wp:wrapNone/>"));
+  if (typeof DOMParser === "undefined") return out;
+  const doc = new DOMParser().parseFromString(out, "application/xml");
+  if (doc.getElementsByTagName("parsererror").length) return out;
+  const WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing";
+  const inTextBox = (el: Element) => {
+    for (let n = el.parentElement; n; n = n.parentElement) if (n.localName === "txbxContent") return true;
+    return false;
+  };
+  Array.from(doc.getElementsByTagNameNS(W, "p")).forEach((p) => {
+    if (inTextBox(p) || !p.getElementsByTagNameNS(WP, "anchor").length) return;
+    let pPr = Array.from(p.childNodes).find((n): n is Element => (n as Element).localName === "pPr") ?? null;
+    if (!pPr) { pPr = doc.createElementNS(W, "w:pPr"); p.insertBefore(pPr, p.firstChild); }
+    Array.from(pPr.childNodes).forEach((n) => {
+      const ln = (n as Element).localName;
+      if (ln === "bidi" || ln === "jc") pPr!.removeChild(n);
+    });
+    const jc = doc.createElementNS(W, "w:jc");
+    jc.setAttributeNS(W, "w:val", "left");
+    pPr.appendChild(jc);
+  });
+  out = new XMLSerializer().serializeToString(doc);
+  return out;
+};
+
 export const prepareDocxForRender = async (blob: Blob): Promise<Blob> => {
   try {
     const zip = new PizZip(await blob.arrayBuffer());
@@ -110,7 +143,8 @@ export const prepareDocxForRender = async (blob: Blob): Promise<Blob> => {
       const xml = zip.file(n)?.asText();
       if (!xml) continue;
       const fixed = await fixFlippedPictures(zip, n, xml);
-      zip.file(n, fixRtlTables(showPictureFills(unwrapSdt(fixed))));
+      const prepared = fixRtlTables(showPictureFills(unwrapSdt(fixed)));
+      zip.file(n, /^word\/(header|footer)/.test(n) ? pinHeaderDrawings(prepared) : prepared);
     }
     return zip.generate({
       type: "blob",

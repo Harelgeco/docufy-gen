@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { FileText, Download, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import Docxtemplater from "docxtemplater";
+import { fillOptions } from "@/lib/docxFill";
 import PizZip from "pizzip";
 import { saveAs } from "file-saver";
 import { PDFGenerator } from "@/lib/pdfGenerator";
@@ -125,9 +126,7 @@ export const ManualExportOptions = ({
       const imageModule = new ImageModule(imageOpts);
 
       const doc = new Docxtemplater(zip, {
-        paragraphLoop: true,
-        linebreaks: true,
-        delimiters: { start: "<<", end: ">>" },
+        ...fillOptions(),
         modules: /\{%[^}]+\}/.test(Object.keys(zip.files).filter((n) => /^word\/.*\.xml$/.test(n)).map((n) => (zip.file(n)?.asText() || "").replace(/<[^>]+>/g, "")).join("")) ? [imageModule] : [],
       });
 

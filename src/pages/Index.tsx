@@ -10,6 +10,7 @@ import { Header } from "@/components/Header";
 import * as XLSX from "xlsx";
 import { toast } from "sonner";
 import Docxtemplater from "docxtemplater";
+import { fillOptions } from "@/lib/docxFill";
 import PizZip from "pizzip";
 import { translations, Language } from "@/lib/translations";
 import { useSharedWordFile } from "@/lib/wordFileStore";
@@ -234,9 +235,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
       const data = await file.arrayBuffer();
       const zip = new PizZip(data);
       const doc = new Docxtemplater(zip, {
-        paragraphLoop: true,
-        linebreaks: true,
-        delimiters: { start: "<<", end: ">>" },
+        ...fillOptions(),
       });
 
       // Extract all placeholders from the template

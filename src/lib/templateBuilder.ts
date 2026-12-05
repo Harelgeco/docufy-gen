@@ -30,6 +30,8 @@ export interface BuilderParagraph {
 export interface TemplateSession {
   zip: PizZip;
   docs: Map<string, Document>;
+  /** Parts whose text was edited; every other part keeps its original bytes. */
+  dirty: Set<string>;
   fileName: string;
 }
 
@@ -60,7 +62,7 @@ export async function openTemplateSession(file: File): Promise<TemplateSession> 
     if (PART_RE.test(name)) docs.set(name, parseSafe(xml, name));
   }
   if (!docs.has("word/document.xml")) throw new UnsafeDocumentError("not a Word document");
-  return { zip, docs, fileName: file.name };
+  return { zip, docs, dirty: new Set(), fileName: file.name };
 }
 
 const textNodes = (p: Element) =>
@@ -128,6 +130,7 @@ export function replaceInParagraph(
     inserted = true;
     t.textContent = txt.slice(0, from) + keep + txt.slice(to);
     t.setAttribute("xml:space", "preserve");
+    s.dirty.add(part);
   }
 }
 
@@ -162,7 +165,12 @@ export function cleanFieldName(raw: string): string | null {
 
 export function buildFile(s: TemplateSession): File {
   const ser = new XMLSerializer();
-  for (const [part, doc] of s.docs) s.zip.file(part, ser.serializeToString(doc));
+  // Re-serialize only edited parts: headers/footers with floating text boxes,
+  // drawings and VML stay byte-for-byte identical to the uploaded file.
+  for (const part of s.dirty) {
+    const xml = ser.serializeToString(s.docs.get(part)!);
+    s.zip.file(part, xml.startsWith("<?xml") ? xml : `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n${xml}`);
+  }
   const blob = s.zip.generate({
     type: "blob",
     mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
