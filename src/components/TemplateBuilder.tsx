@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, Fragment } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Download, ArrowLeft, Tag, Undo2, HelpCircle, RefreshCw } from "lucide-react";
+import { Download, ArrowLeft, Tag, Undo2, HelpCircle, RefreshCw, MousePointer2 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ExampleTable } from "@/components/ExcelFormatGuide";
 import { toast } from "sonner";
@@ -82,6 +82,13 @@ const TIPS: { he: Tip[]; en: Tip[] } = {
 interface Tip { text: string; withExample?: boolean }
 
 const CURRENT_DATE = "תאריך נוכחי";
+/** Walkthrough order on the sample letter: exact text to drag over and the suggested field name. */
+const TOUR_STEPS = [
+  { text: "ישראל ישראלי", field: "שם מלא", what: "השם המלא" },
+  { text: "123456789", field: "תעודת זהות", what: "מספר תעודת הזהות" },
+  { text: "95", field: "ציון", what: "הציון" },
+  { text: "08/11/2026", field: CURRENT_DATE, what: "התאריך" },
+];
 const HE_MONTHS = "ינואר|פברואר|מרץ|מרס|אפריל|מאי|יוני|יולי|אוגוסט|ספטמבר|אוקטובר|נובמבר|דצמבר";
 const looksLikeDate = (s: string) =>
   /\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b/.test(s) ||
@@ -216,6 +223,9 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
   };
 
   const isSample = paras.some((p) => p.text.includes("ישראל ישראלי"));
+  const step = tourOn && isSample ? TOUR_STEPS.find((st) => paras.some((p) => p.text.includes(st.text))) : undefined;
+  const stepPara = step ? paras.find((p) => p.text.includes(step.text)) : undefined;
+  const stepNo = step ? TOUR_STEPS.indexOf(step) + 1 : 0;
   const occurrences = pending && session ? findOccurrences(session, pending.text).length : 0;
 
   // Rotate through the tips automatically; the arrows let the user flip manually.
@@ -234,6 +244,21 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
         <Fragment key={i}>{chunk}</Fragment>
       )
     );
+
+  // Shows a moving pointer sweeping over the exact words to select, without changing the text.
+  const renderWithGhost = (text: string, target: string) => {
+    const i = text.indexOf(target);
+    if (i < 0) return renderText(text);
+    return <>
+      {renderText(text.slice(0, i))}
+      <span className="tour-ghost relative">
+        {target}
+        <span aria-hidden="true" className="tour-ghost-sweep pointer-events-none absolute inset-y-0 rounded bg-ring/35" />
+        <MousePointer2 aria-hidden="true" className="tour-ghost-cursor pointer-events-none absolute top-full h-5 w-5 fill-primary text-primary-foreground" />
+      </span>
+      {renderText(text.slice(i + target.length))}
+    </>;
+  };
 
   return (
     <Dialog open={open} onOpenChange={close}>
@@ -259,12 +284,12 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
                   <p
                     key={p.id}
                     data-pid={p.id}
-                    data-tour={p.id === paras.find((para) => para.text.includes("ישראל ישראלי"))?.id ? "mark-text" : undefined}
+                    data-tour={p.id === stepPara?.id ? "mark-text" : undefined}
                     dir="auto"
                     className={`mb-2 leading-relaxed selection:bg-ring/30 ${p.bold ? "font-semibold" : ""} ${p.location !== "body" ? "text-sm text-muted-foreground" : ""}`}
                     style={{ textAlign: p.align }}
                   >
-                    {renderText(p.text)}
+                    {p.id === stepPara?.id && step && !pending ? renderWithGhost(p.text, step.text) : renderText(p.text)}
                   </p>
                 )
               )}
@@ -356,14 +381,15 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
         </div>
         {tourOn && onEndTour && paras.length > 0 && (
           <TourHint
-            target={pending ? '[data-tour="field-name"]' : fields.length >= 4 ? '[data-tour="continue"]' : fields.length ? '[data-tour="paper"], [data-tour="continue"]' : isSample ? '[data-tour="mark-text"]' : '[data-tour="paper"]'}
-            title={pending ? "תנו לשדה שם ולחצו על הכפתור כדי לשמור אותו" : fields.length >= 4 ? 'מעולה! לחצו "המשך להפקת מסמכים"' : fields.length ? "מעולה! אפשר להמשיך ולסמן עוד שדות" : "כאן מגדירים את השדות — המקומות במסמך שיתמלאו בפרטים שתזינו"}
+            target={pending ? '[data-tour="field-name"]' : step ? '[data-tour="mark-text"]' : fields.length >= (isSample ? 1 : 4) ? '[data-tour="continue"]' : fields.length ? '[data-tour="paper"], [data-tour="continue"]' : '[data-tour="paper"]'}
+            title={pending ? (step ? `תנו לשדה את השם "${step.field}" ולחצו על הכפתור כדי לשמור` : "תנו לשדה שם ולחצו על הכפתור כדי לשמור אותו") : step ? (stepNo === 1 ? "כאן מגדירים את השדות — המקומות במסמך שיתמלאו בפרטים שתזינו" : `מעולה! שדה ${stepNo} מתוך ${TOUR_STEPS.length}: ${step.what}`) : fields.length >= (isSample ? 1 : 4) ? 'מעולה! לחצו "המשך להפקת מסמכים"' : fields.length ? "מעולה! אפשר להמשיך ולסמן עוד שדות" : "כאן מגדירים את השדות — המקומות במסמך שיתמלאו בפרטים שתזינו"}
             onClose={onEndTour}
           >
-            {pending ? undefined : fields.length >= 4 ? undefined : fields.length
-              ? <>סמנו גם את תעודת הזהות, הציון והתאריך. לתאריך תנו את השם <b>"תאריך נוכחי"</b> והוא יתמלא אוטומטית. סיימתם? לחצו "המשך להפקת מסמכים".</>
-              : !isSample ? <>גררו את העכבר על טקסט שמשתנה בין מסמך למסמך (למשל שם מלא) ותנו לו שם שדה.<br />לחיצה כפולה מסמנת מילה אחת בלבד.</>
-              : <>גררו את העכבר על <b>כל</b> השם "ישראל ישראלי" (לא רק מילה אחת) וקראו לשדה "שם מלא".<br />לחיצה כפולה מסמנת מילה אחת בלבד.</>}
+            {pending ? (step?.field === CURRENT_DATE ? <>השם "תאריך נוכחי" ימלא את התאריך של היום בכל הנפקה.</> : undefined)
+              : step ? <>גררו את העכבר על <b>כל</b> "{step.text}" כמו שהסמן מראה, וקראו לשדה "{step.field}".{stepNo === 1 && <><br />לחיצה כפולה מסמנת מילה אחת בלבד.</>}</>
+              : fields.length >= (isSample ? 1 : 4) ? undefined
+              : fields.length ? <>סמנו עוד פרטים שמשתנים בין מסמך למסמך. סיימתם? לחצו "המשך להפקת מסמכים".</>
+              : <>גררו את העכבר על טקסט שמשתנה בין מסמך למסמך (למשל שם מלא) ותנו לו שם שדה.<br />לחיצה כפולה מסמנת מילה אחת בלבד.</>}
           </TourHint>
         )}
       </DialogContent>

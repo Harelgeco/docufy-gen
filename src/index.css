@@ -163,3 +163,10 @@ section.docx-preview img, section.docx-wrapper img, section.docx-preview svg, se
 
 /* In-page links (e.g. "איך זה עובד") glide to their target instead of jumping. */
 html { scroll-behavior: smooth; }
+
+/* Walkthrough: a pointer drags across the exact words to select, then repeats. */
+.tour-ghost-sweep { inset-inline-start: 0; animation: tour-ghost-sweep 2.2s ease-in-out infinite; }
+.tour-ghost-cursor { animation: tour-ghost-cursor 2.2s ease-in-out infinite; }
+@keyframes tour-ghost-sweep { 0%, 15% { width: 0; opacity: 1; } 70%, 85% { width: 100%; opacity: 1; } 100% { width: 100%; opacity: 0; } }
+@keyframes tour-ghost-cursor { 0%, 15% { inset-inline-start: 0; opacity: 1; } 70%, 85% { inset-inline-start: 100%; opacity: 1; } 100% { inset-inline-start: 100%; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tour-ghost-sweep { animation: none; width: 100%; } .tour-ghost-cursor { animation: none; } }
