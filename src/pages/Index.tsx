@@ -23,7 +23,7 @@ import { excelHeaderIndex } from "@/lib/excelTemplate";
 import { TourHint } from "@/components/TourHint";
 import { createSampleDocx } from "@/lib/sampleDocx";
 import { Button } from "@/components/ui/button";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useIssueDraft } from "@/lib/useIssueDraft";
 import type { IssueDraft } from "@/lib/issueRecovery";
 
@@ -50,6 +50,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   });
   const t = translations[language];
   const [params] = useSearchParams();
+  const navigate = useNavigate();
   const [tourOn, setTourOn] = useState(() => params.get("tour") === "1" && localStorage.getItem("tour-done") !== "1");
   const endTour = () => { setTourOn(false); localStorage.setItem("tour-done", "1"); };
   useEffect(() => { if (tourOn && excelFile) endTour(); }, [tourOn, excelFile]);
@@ -347,7 +348,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
             <ReadyDocumentButton language={language} onPick={(f) => { setWordFile(f); setBuilderOpen(true); }} />
           </div>
         </div>
-        <TemplateBuilder file={wordFile} open={builderOpen && !isMobile} onOpenChange={setBuilderOpen} onComplete={setWordFile} language={language} tourOn={tourOn} onEndTour={endTour} />
+        <TemplateBuilder file={wordFile} open={builderOpen && !isMobile} onOpenChange={setBuilderOpen} onComplete={setWordFile} onFinish={() => { if (!excelFile) { if (tourOn) endTour(); navigate("/manual"); } }} language={language} tourOn={tourOn} onEndTour={endTour} />
 
         {/* Column Selection */}
         <div ref={nextStepRef} className="scroll-mt-6">

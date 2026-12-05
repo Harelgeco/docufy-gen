@@ -18,6 +18,8 @@ import { MobileFieldsNotice } from "@/components/MobileFieldsNotice";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useIssueDraft } from "@/lib/useIssueDraft";
 import type { IssueDraft } from "@/lib/issueRecovery";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
 const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   const [wordFile, setWordFile] = useSharedWordFile();
@@ -166,6 +168,15 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
           <ReadyDocumentButton language={language} onPick={(f) => { setWordFile(f); setBuilderOpen(true); }} />
           <TemplateBuilder file={wordFile} open={builderOpen && !isMobile} onOpenChange={setBuilderOpen} onComplete={setWordFile} language={language} />
         </div>
+
+        {wordFile && placeholders.length > 0 && (
+          <div dir={language === "he" ? "rtl" : "ltr"} className="max-w-3xl mx-auto mb-8 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
+            <p className="text-sm font-medium text-foreground">
+              {language === "he" ? "צריכים להפיק את המסמך הזה לעשרות אנשים בבת אחת?" : "Need this document for dozens of people at once?"}
+            </p>
+            <Button asChild size="sm"><Link to="/excel">{language === "he" ? "עברו להפקה מאקסל ⚡" : "Switch to Excel ⚡"}</Link></Button>
+          </div>
+        )}
 
         {/* Form and Preview */}
         {wordFile && (

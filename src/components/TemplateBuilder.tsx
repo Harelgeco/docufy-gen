@@ -17,6 +17,8 @@ interface Props {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   onComplete: (file: File) => void;
+  /** Called after the user presses finish (not on close). */
+  onFinish?: () => void;
   language: "he" | "en";
   tourOn?: boolean;
   onEndTour?: () => void;
@@ -96,7 +98,7 @@ const looksLikeDate = (s: string) =>
   new RegExp(`(${HE_MONTHS})`).test(s) ||
   /\b(january|february|march|april|may|june|july|august|september|october|november|december)\b/i.test(s);
 
-export function TemplateBuilder({ file, open, onOpenChange, onComplete, language, tourOn, onEndTour }: Props) {
+export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish, language, tourOn, onEndTour }: Props) {
   const t = T[language];
   const [session, setSession] = useState<TemplateSession>();
   const [paras, setParas] = useState<BuilderParagraph[]>([]);
@@ -207,6 +209,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
     fileRef.current = f;
     onComplete(f);
     onOpenChange(false);
+    onFinish?.();
   };
 
   // Closing keeps the work: the edited document replaces the uploaded file,
