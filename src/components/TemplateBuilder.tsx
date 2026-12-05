@@ -254,7 +254,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
       <span className="tour-ghost relative">
         {target}
         <span aria-hidden="true" className="tour-ghost-sweep pointer-events-none absolute inset-y-0 rounded bg-ring/35" />
-        <MousePointer2 aria-hidden="true" className="tour-ghost-cursor pointer-events-none absolute top-full h-5 w-5 fill-primary text-primary-foreground" />
+        <MousePointer2 aria-hidden="true" className="tour-ghost-cursor pointer-events-none absolute top-1/2 h-4 w-4 fill-primary text-primary-foreground" />
       </span>
       {renderText(text.slice(i + target.length))}
     </>;
@@ -382,11 +382,13 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
         {tourOn && onEndTour && paras.length > 0 && (
           <TourHint
             target={pending ? '[data-tour="field-name"]' : step ? '[data-tour="mark-text"]' : fields.length >= (isSample ? 1 : 4) ? '[data-tour="continue"]' : fields.length ? '[data-tour="paper"], [data-tour="continue"]' : '[data-tour="paper"]'}
-            title={pending ? (step ? `תנו לשדה את השם "${step.field}" ולחצו על הכפתור כדי לשמור` : "תנו לשדה שם ולחצו על הכפתור כדי לשמור אותו") : step ? (stepNo === 1 ? "כאן מגדירים את השדות — המקומות במסמך שיתמלאו בפרטים שתזינו" : `מעולה! שדה ${stepNo} מתוך ${TOUR_STEPS.length}: ${step.what}`) : fields.length >= (isSample ? 1 : 4) ? 'מעולה! לחצו "המשך להפקת מסמכים"' : fields.length ? "מעולה! אפשר להמשיך ולסמן עוד שדות" : "כאן מגדירים את השדות — המקומות במסמך שיתמלאו בפרטים שתזינו"}
+            title={pending ? (step ? `תנו לשדה את השם "${step.field}" ולחצו על הכפתור כדי לשמור` : "תנו לשדה שם ולחצו על הכפתור כדי לשמור אותו") : step ? (stepNo === 1 ? "כך מגדירים שדות — המקומות במסמך שאליהם ייכנסו הערכים שתבחרו" : `מעולה! שדה ${stepNo} מתוך ${TOUR_STEPS.length}: ${step.what}`) : fields.length >= (isSample ? 1 : 4) ? 'מעולה! לחצו "המשך להפקת מסמכים"' : fields.length ? "מעולה! אפשר להמשיך ולסמן עוד שדות" : "כאן מגדירים את השדות — המקומות במסמך שיתמלאו בפרטים שתזינו"}
             onClose={onEndTour}
           >
             {pending ? (step?.field === CURRENT_DATE ? <>השם "תאריך נוכחי" ימלא את התאריך של היום בכל הנפקה.</> : undefined)
-              : step ? <>גררו את העכבר על <b>כל</b> "{step.text}" כמו שהסמן מראה, וקראו לשדה "{step.field}".{stepNo === 1 && <><br />לחיצה כפולה מסמנת מילה אחת בלבד.</>}</>
+              : step ? (stepNo === 1
+                ? <>לדוגמה, סמנו את <b>כל</b> "ישראל ישראלי" (גררו עם העכבר כמו שהסמן מראה) וקראו לשדה "שם מלא".</>
+                : <>סמנו את <b>כל</b> "{step.text}" כמו שהסמן מראה, וקראו לשדה "{step.field}".</>)
               : fields.length >= (isSample ? 1 : 4) ? undefined
               : fields.length ? <>סמנו עוד פרטים שמשתנים בין מסמך למסמך. סיימתם? לחצו "המשך להפקת מסמכים".</>
               : <>גררו את העכבר על טקסט שמשתנה בין מסמך למסמך (למשל שם מלא) ותנו לו שם שדה.<br />לחיצה כפולה מסמנת מילה אחת בלבד.</>}
