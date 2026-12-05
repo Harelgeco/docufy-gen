@@ -9,13 +9,14 @@ const para = (text: string, opts: { bold?: boolean; size?: number; center?: bool
   `<w:t xml:space="preserve">${esc(text)}</w:t></w:r></w:p>`;
 
 /** Builds a small finished Hebrew Word letter so visitors can try field marking without their own file. */
-export function createSampleDocx(): File {
+export function createSampleDocx(marked = false): File {
+  const v = (sample: string, field: string) => (marked ? `<<${field}>>` : sample);
   const body = [
-    para("08/11/2026", {}),
-    para("לכבוד: ישראל ישראלי", { bold: true }),
+    para(v("08/11/2026", "תאריך"), {}),
+    para(`לכבוד: ${v("ישראל ישראלי", "שם מלא")}`, { bold: true }),
     para("אישור השתתפות בקורס", { bold: true, size: 32, center: true }),
-    para("הרינו לאשר כי ישראל ישראלי, תעודת זהות 123456789, השתתף בקורס ניהול פרויקטים והשלים אותו בהצלחה."),
-    para("הקורס התקיים בעיר תל אביב והסתיים בציון 95."),
+    para(`הרינו לאשר כי ${v("ישראל ישראלי", "שם מלא")}, תעודת זהות ${v("123456789", "תעודת זהות")}, השתתף בקורס ניהול פרויקטים והשלים אותו בהצלחה.`),
+    para(`הקורס התקיים בעיר תל אביב והסתיים בציון ${v("95", "ציון")}.`),
     para("בברכה,"),
     para("מחלקת הדרכה"),
   ].join("");
@@ -37,5 +38,5 @@ export function createSampleDocx(): File {
     type: "blob",
     mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   });
-  return new File([blob], "מכתב_לדוגמה.docx", { type: blob.type });
+  return new File([blob], marked ? "מכתב_לדוגמה_עם_שדות.docx" : "מכתב_לדוגמה.docx", { type: blob.type });
 }

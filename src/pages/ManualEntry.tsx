@@ -14,6 +14,8 @@ import { useSharedWordFile } from "@/lib/wordFileStore";
 import { TemplateBuilder } from "@/components/TemplateBuilder";
 import { ReadyDocumentButton } from "@/components/ReadyDocumentButton";
 import { PrivacyBadge } from "@/components/PrivacyBadge";
+import { MobileFieldsNotice } from "@/components/MobileFieldsNotice";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useIssueDraft } from "@/lib/useIssueDraft";
 import type { IssueDraft } from "@/lib/issueRecovery";
 
@@ -24,6 +26,7 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   const [images, setImages] = useState<UploadedImage[]>(() => (draft?.images ?? []).map((image) => ({ ...image, preview: URL.createObjectURL(image.file) })));
   const [hasImagePlaceholder, setHasImagePlaceholder] = useState(false);
   const [builderOpen, setBuilderOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   const [language, setLanguage] = useState<Language>(() => {
     const saved = localStorage.getItem("preferred-language");
@@ -141,6 +144,7 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
         {/* Template Upload */}
         <div className="max-w-xl mx-auto mb-12">
           <PrivacyBadge className="mb-4" />
+          {isMobile && !wordFile && <MobileFieldsNotice />}
           <FileUploader
             title={t.uploadWord}
             description={t.uploadWordDesc}
@@ -160,7 +164,7 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
             }
           />
           <ReadyDocumentButton language={language} onPick={(f) => { setWordFile(f); setBuilderOpen(true); }} />
-          <TemplateBuilder file={wordFile} open={builderOpen} onOpenChange={setBuilderOpen} onComplete={setWordFile} language={language} />
+          <TemplateBuilder file={wordFile} open={builderOpen && !isMobile} onOpenChange={setBuilderOpen} onComplete={setWordFile} language={language} />
         </div>
 
         {/* Form and Preview */}

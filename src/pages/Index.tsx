@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { FileUploader } from "@/components/FileUploader";
 import { PrivacyBadge } from "@/components/PrivacyBadge";
+import { MobileFieldsNotice } from "@/components/MobileFieldsNotice";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { NameSelector } from "@/components/NameSelector";
 import { DocumentPreview } from "@/components/DocumentPreview";
 import { ExportOptions } from "@/components/ExportOptions";
@@ -32,6 +34,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   const [validatedWordFile, setValidatedWordFile] = useState<File>();
   const nextStepRef = useRef<HTMLDivElement>(null);
   const [builderOpen, setBuilderOpen] = useState(false);
+  const isMobile = useIsMobile();
   const [excelGuideOpen, setExcelGuideOpen] = useState(false);
   const lastScrolledFiles = useRef<[File, File]>();
   const [selectedNames, setSelectedNames] = useState<string[]>(draft?.selectedNames ?? []);
@@ -50,7 +53,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   const [tourOn, setTourOn] = useState(() => params.get("tour") === "1" && localStorage.getItem("tour-done") !== "1");
   const endTour = () => { setTourOn(false); localStorage.setItem("tour-done", "1"); };
   useEffect(() => { if (tourOn && excelFile) endTour(); }, [tourOn, excelFile]);
-  const tourStep = !tourOn ? null : !wordFile ? "word" : builderOpen ? (wordPlaceholders.length ? "marked" : "mark") : wordPlaceholders.length && !excelFile ? "excel" : null;
+  const tourStep = !tourOn || isMobile ? null : !wordFile ? "word" : builderOpen ? (wordPlaceholders.length ? "marked" : "mark") : wordPlaceholders.length && !excelFile ? "excel" : null;
 
   // Save language preference
   useEffect(() => {
@@ -297,6 +300,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
 
         {/* File Upload Section */}
         <PrivacyBadge className="mb-4" />
+        {isMobile && <MobileFieldsNotice />}
         <div className="grid md:grid-cols-2 gap-x-6 gap-y-2 mb-12 items-stretch">
             <div className={`order-1 flex flex-col gap-2 ${tourStep === "excel" ? "tour-glow" : ""}`}>
             <FileUploader
@@ -343,7 +347,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
             <ReadyDocumentButton language={language} onPick={(f) => { setWordFile(f); setBuilderOpen(true); }} />
           </div>
         </div>
-        <TemplateBuilder file={wordFile} open={builderOpen} onOpenChange={setBuilderOpen} onComplete={setWordFile} language={language} tourOn={tourOn} onEndTour={endTour} />
+        <TemplateBuilder file={wordFile} open={builderOpen && !isMobile} onOpenChange={setBuilderOpen} onComplete={setWordFile} language={language} tourOn={tourOn} onEndTour={endTour} />
 
         {/* Column Selection */}
         <div ref={nextStepRef} className="scroll-mt-6">
