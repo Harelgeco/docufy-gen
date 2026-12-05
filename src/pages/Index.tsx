@@ -51,7 +51,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   const t = translations[language];
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const [tourOn, setTourOn] = useState(() => params.get("tour") === "1" && localStorage.getItem("tour-done") !== "1");
+  const [tourOn, setTourOn] = useState(() => params.get("tour") === "1");
   const endTour = () => { setTourOn(false); localStorage.setItem("tour-done", "1"); };
   useEffect(() => { if (tourOn && excelFile) endTour(); }, [tourOn, excelFile]);
   const tourStep = !tourOn || isMobile ? null : !wordFile ? "word" : builderOpen ? (wordPlaceholders.length ? "marked" : "mark") : wordPlaceholders.length && !excelFile ? "excel" : null;

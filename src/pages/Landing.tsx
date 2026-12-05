@@ -120,7 +120,7 @@ const Landing = () => {
           <div className="container mx-auto px-4 max-w-3xl py-14 md:py-20 text-center">
             <h2 className="text-2xl md:text-3xl font-bold">מוכנים להפסיק להקליד את אותם פרטים שוב?</h2>
             <p className="mt-3 opacity-85">מעלים תבנית ונתונים ומתחילים.</p>
-            <Button size="lg" variant="secondary" className="mt-8 h-12 min-w-44 px-8 text-base gap-2" onClick={() => openAuth("signup")}>
+            <Button size="lg" variant="secondary" className="mt-8 h-12 min-w-44 px-8 text-base gap-2" onClick={() => navigate("/excel?tour=1")}>
               נסו בחינם <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             </Button>
           </div>
