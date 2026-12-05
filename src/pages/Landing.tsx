@@ -50,7 +50,7 @@ const Landing = () => {
       <nav className="sticky top-0 z-40 bg-background/95 border-b border-border">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-2">
           <Link to="/" className="flex items-center gap-2 font-bold text-base sm:text-lg whitespace-nowrap">
-            <FileText className="w-6 h-6 text-primary" aria-hidden="true" /> מחולל מסמכים
+            <FileText className="w-6 h-6 text-primary" aria-hidden="true" /> RegaDoc
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
             {user ? (

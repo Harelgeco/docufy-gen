@@ -29,7 +29,7 @@ const LegalPage = ({ kind }: { kind: "privacy" | "terms" }) => {
       <header className="border-b border-border bg-card">
         <div className="container mx-auto px-4 py-4">
           <Link to="/" className="inline-flex items-center gap-2 font-bold text-lg">
-            <FileText className="h-6 w-6 text-primary" /> מחולל מסמכים
+            <FileText className="h-6 w-6 text-primary" /> RegaDoc
           </Link>
         </div>
       </header>

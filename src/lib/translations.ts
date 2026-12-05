@@ -1,7 +1,7 @@
 export const translations = {
   he: {
     // Header
-    appTitle: "מחולל מסמכים",
+    appTitle: "רגע-דוק",
     
     // Navigation
     excelMode: "מצב אקסל",
@@ -79,7 +79,7 @@ export const translations = {
   },
   en: {
     // Header
-    appTitle: "Document Generator",
+    appTitle: "RegaDoc",
     
     // Navigation
     excelMode: "Excel Mode",

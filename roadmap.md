@@ -2,8 +2,9 @@
 
 - [x] Add dimmed walkthrough spotlights and arrows; verify upload, field marking, and Excel guidance.
 
-- [ ] Preserve guest preparation and download intent across signup redirects and new-tab email verification.
-- [ ] Test local recovery, cancellation, expiration, and authenticated download resumption.
+- [x] Preserve guest preparation and download intent across signup redirects and new-tab email verification.
+- [x] Test local recovery, cancellation, expiration, and authenticated download resumption.
+- [x] Rebrand public pages and metadata as RegaDoc, install new brand images, and audit remaining platform references.
 
 - [x] Language button: looks like a real button; click opens a popup with Hebrew/English options (no auto-switch on click).
 - [x] Generate header-only personalized Excel, explain before download, and show download only with fields.
