@@ -6,7 +6,7 @@ export const SiteFooter = ({ hideOn = [] }: { hideOn?: string[] }) => {
   return (
     <footer className="border-t border-border" dir="rtl">
       <div className="container mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-        <span>© {new Date().getFullYear()} RegaDoc</span>
+        <span>© {new Date().getFullYear()} רגע-דוק</span>
         <nav aria-label="קישורים" className="flex flex-wrap justify-center gap-4">
           <Link to="/#how" className="hover:text-foreground">איך זה עובד</Link>
           <Link to="/excel" className="hover:text-foreground">מצב Excel</Link>
