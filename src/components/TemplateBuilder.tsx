@@ -308,7 +308,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
                   maxLength={60}
                   placeholder={t.fieldName}
                   onChange={(e) => setName(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter") apply(false); if (e.key === "Escape") setPending(undefined); }}
+                  onKeyDown={(e) => { if (e.key === "Enter") apply(occurrences > 1); if (e.key === "Escape") setPending(undefined); }}
                 />
                 {looksLikeDate(pending.text) && name !== CURRENT_DATE && (
                   <button
@@ -382,7 +382,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, language
         {tourOn && onEndTour && paras.length > 0 && (
           <TourHint
             target={pending ? '[data-tour="field-name"]' : step ? '[data-tour="mark-text"]' : fields.length >= (isSample ? 1 : 4) ? '[data-tour="continue"]' : fields.length ? '[data-tour="paper"], [data-tour="continue"]' : '[data-tour="paper"]'}
-            title={pending ? (step ? `תנו לשדה את השם "${step.field}" ולחצו על הכפתור כדי לשמור` : "תנו לשדה שם ולחצו על הכפתור כדי לשמור אותו") : step ? (stepNo === 1 ? "כך מגדירים שדות — המקומות במסמך שאליהם ייכנסו הערכים שתבחרו" : `מעולה! שדה ${stepNo} מתוך ${TOUR_STEPS.length}: ${step.what}`) : fields.length >= (isSample ? 1 : 4) ? 'מעולה! לחצו "המשך להפקת מסמכים"' : fields.length ? "מעולה! אפשר להמשיך ולסמן עוד שדות" : "כאן מגדירים את השדות — המקומות במסמך שיתמלאו בפרטים שתזינו"}
+            title={pending ? (step ? `תנו לשדה את השם "${step.field}" ולחצו על הכפתור כדי לשמור` : "תנו לשדה שם ולחצו על הכפתור כדי לשמור אותו") : step ? (stepNo === 1 ? "כך מגדירים שדות — המקומות במסמך שאליהם ייכנסו הערכים שתבחרו" : `מעולה! "${TOUR_STEPS[stepNo - 2].text}" סומן במסמך כ־<<${TOUR_STEPS[stepNo - 2].field}>>. נמשיך לסמן את השדות — ${stepNo} מתוך ${TOUR_STEPS.length}: ${step.what}`) : fields.length >= (isSample ? 1 : 4) ? 'מעולה! לחצו "המשך להפקת מסמכים"' : fields.length ? "מעולה! אפשר להמשיך ולסמן עוד שדות" : "כאן מגדירים את השדות — המקומות במסמך שיתמלאו בפרטים שתזינו"}
             onClose={onEndTour}
           >
             {pending ? (step?.field === CURRENT_DATE ? <>השם "תאריך נוכחי" ימלא את התאריך של היום בכל הנפקה.</> : undefined)
