@@ -19,7 +19,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useIssueDraft } from "@/lib/useIssueDraft";
 import type { IssueDraft } from "@/lib/issueRecovery";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { TourHint } from "@/components/TourHint";
 
 const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   const [wordFile, setWordFile] = useSharedWordFile();
@@ -29,6 +30,9 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   const [hasImagePlaceholder, setHasImagePlaceholder] = useState(false);
   const [builderOpen, setBuilderOpen] = useState(false);
   const isMobile = useIsMobile();
+  const [params] = useSearchParams();
+  const [mobileTour, setMobileTour] = useState(() => params.get("tour") === "1");
+  const endMobileTour = () => { setMobileTour(false); localStorage.setItem("tour-done", "1"); };
 
   const [language, setLanguage] = useState<Language>(() => {
     const saved = localStorage.getItem("preferred-language");
@@ -128,6 +132,8 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   const isFormValid =
     images.length > 0 || placeholders.some((p) => fieldValues[p]?.trim() !== "");
 
+  const allFilled = placeholders.length > 0 && placeholders.every((p) => fieldValues[p]?.trim());
+
   return (
     <div className="min-h-screen bg-background">
       <Header language={language} onLanguageChange={setLanguage} />
@@ -182,6 +188,12 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
         {wordFile && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-1 space-y-6 min-w-0">
+              {mobileTour && isMobile && (
+                <TourHint target={allFilled ? '[data-tour="manual-export"]' : undefined} title={allFilled ? "מעולה! עכשיו הפיקו את המסמך" : "מלאו מה ייכנס בכל שדה"} onClose={endMobileTour}>
+                  {allFilled ? "לחצו על הפקת PDF או הורדת Word — המסמך ייצא עם הערכים שמילאתם." : "הקלידו שם, תעודת זהות, ציון ותאריך. התצוגה המקדימה למטה תתעדכן בהתאם."}
+                </TourHint>
+              )}
+              <div data-tour="manual-fields">
               <ManualFieldsForm
                 placeholders={placeholders}
                 fieldValues={fieldValues}
@@ -192,6 +204,8 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
                 onImagesChange={setImages}
                 hasImagePlaceholder={hasImagePlaceholder}
               />
+              </div>
+              <div data-tour="manual-export">
               <ManualExportOptions
                 disabled={!isFormValid}
                 wordFile={wordFile}
@@ -199,6 +213,7 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
                 language={language}
                 images={images}
               />
+              </div>
             </div>
             <div className="lg:col-span-2 min-w-0 overflow-x-auto">
               <ManualDocumentPreview

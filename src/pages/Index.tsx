@@ -301,7 +301,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
 
         {/* File Upload Section */}
         <PrivacyBadge className="mb-4" />
-        {isMobile && <MobileFieldsNotice />}
+        {isMobile && <MobileFieldsNotice tour={tourOn} onEndTour={endTour} />}
         <div className="grid md:grid-cols-2 gap-x-6 gap-y-2 mb-12 items-stretch">
             <div className={`order-1 flex flex-col gap-2 ${tourStep === "excel" ? "tour-glow" : ""}`}>
             <FileUploader
