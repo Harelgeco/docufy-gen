@@ -179,6 +179,17 @@ export class PDFGenerator {
         // highlight (run background) would sit above its words. Move the
         // highlight down with inline padding (never moves lines) and a gradient.
         onclone: (doc) => {
+          // html2canvas draws an underline word by word and skips the spaces,
+          // so "לכבוד רון" got a gap. Inside underlined text, use non-breaking
+          // spaces so the line is drawn as one continuous stroke.
+          const win = doc.defaultView;
+          const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            const el = n.parentElement;
+            if (!el || !n.nodeValue || !n.nodeValue.includes(" ") || !el.closest("section.docx-wrapper")) continue;
+            const deco = win?.getComputedStyle(el).textDecorationLine ?? "";
+            if (deco.includes("underline")) n.nodeValue = n.nodeValue.replace(/ /g, "\u00A0");
+          }
           doc.querySelectorAll<HTMLElement>('section.docx-wrapper span[style*="background-color"]').forEach((el) => {
             const color = el.style.backgroundColor;
             el.style.display = "inline";
