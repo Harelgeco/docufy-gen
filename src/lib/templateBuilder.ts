@@ -83,11 +83,31 @@ function locationOf(part: string): BuilderParagraph["location"] {
   return "body";
 }
 
+function inTextBox(p: Element) {
+  for (let n = p.parentElement; n; n = n.parentElement) if (n.localName === "txbxContent") return true;
+  return false;
+}
+
+/** Header/footer parts that hold pictures, floating text boxes or lines. */
+export function edgesWithDrawings(s: TemplateSession) {
+  const has = (kind: string) =>
+    [...s.docs.entries()].some(([part, doc]) => part.includes(kind) &&
+      (doc.getElementsByTagNameNS(W_NS, "drawing").length > 0 || doc.getElementsByTagNameNS(W_NS, "pict").length > 0));
+  return { header: has("header"), footer: has("footer") };
+}
+
+/**
+ * Paragraphs the user can mark. Text inside header/footer text boxes is left
+ * out: those boxes are shown (and printed) as Word's saved picture of them,
+ * so they are never edited and stay exactly as designed.
+ */
 export function listParagraphs(s: TemplateSession): BuilderParagraph[] {
   const out: BuilderParagraph[] = [];
   const order = [...s.docs.keys()].sort((a, b) => rank(a) - rank(b));
   for (const part of order) {
+    const edge = locationOf(part) === "header" || locationOf(part) === "footer";
     paragraphsOf(s.docs.get(part)!).forEach((p, index) => {
+      if (edge && inTextBox(p)) return;
       const text = textNodes(p).map((t) => t.textContent ?? "").join("");
       const jc = p.getElementsByTagNameNS(W_NS, "jc")[0]?.getAttributeNS(W_NS, "val") ?? "";
       const align =

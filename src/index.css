@@ -171,9 +171,3 @@ html { scroll-behavior: smooth; }
 @keyframes tour-ghost-cursor { 0%, 15% { inset-inline-start: 0; opacity: 1; } 70%, 85% { inset-inline-start: 100%; opacity: 1; } 100% { inset-inline-start: 100%; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tour-ghost-sweep { animation: none; width: 100%; } .tour-ghost-cursor { animation: none; } }
 
-/* Word preview: floating header/footer drawings are rendered as 0×0 anchors
-   offset from the paragraph's left edge (see pinHeaderDrawings). Keep them
-   measured left-to-right and let the picture keep its Word size. */
-.docx-wrapper div[style*="position: relative"][style*="width: 0px"] > img { max-width: none; }
-.docx-wrapper header p:has(> span > div[style*="width: 0px"]),
-.docx-wrapper footer p:has(> span > div[style*="width: 0px"]) { direction: ltr; }

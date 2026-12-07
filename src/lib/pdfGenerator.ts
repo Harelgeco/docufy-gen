@@ -1,7 +1,6 @@
-import { renderAsync } from "docx-preview";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
-import { prepareDocxForRender } from "./docxRenderPrep";
+import { renderWordDocument } from "./docxRenderPrep";
 
 export interface PDFGeneratorOptions {
   docxBlob: Blob;
@@ -68,7 +67,7 @@ export class PDFGenerator {
   private async renderDocx(blob: Blob): Promise<void> {
     if (!this.container) throw new Error("No container");
     
-    await renderAsync(await prepareDocxForRender(blob), this.container, undefined, {
+    await renderWordDocument(blob, this.container, {
       className: "docx-wrapper",
       inWrapper: true,
       ignoreWidth: false,

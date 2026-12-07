@@ -1,4 +1,5 @@
 import PizZip from "pizzip";
+import { renderAsync } from "docx-preview";
 
 // Prepares a filled DOCX for on-screen/PDF rendering only (never for the Word download).
 // The browser renderer drops content inside Word "content controls" (w:sdt),
@@ -153,4 +154,37 @@ export const prepareDocxForRender = async (blob: Blob): Promise<Blob> => {
   } catch {
     return blob;
   }
+};
+
+type RenderOptions = NonNullable<Parameters<typeof renderAsync>[3]>;
+
+/**
+ * The one way the app draws a Word file on screen (previews, field editor, PDF).
+ * Word paragraphs are left-to-right unless the file marks them right-to-left,
+ * so the drawing area must not inherit the app's RTL direction: otherwise
+ * floating header/footer pictures are measured from the wrong edge and land
+ * off the page. Waits until every picture has loaded.
+ */
+export const renderWordDocument = async (blob: Blob, container: HTMLElement, options: RenderOptions = {}) => {
+  container.innerHTML = "";
+  container.style.direction = "ltr";
+  await renderAsync(await prepareDocxForRender(blob), container, undefined, {
+    inWrapper: true,
+    useBase64URL: true,
+    renderHeaders: true,
+    renderFooters: true,
+    ...options,
+  });
+  const images = Array.from(container.querySelectorAll("img"));
+  await Promise.all(
+    images.map((img) =>
+      img.complete
+        ? Promise.resolve()
+        : new Promise<void>((resolve) => {
+            img.addEventListener("load", () => resolve(), { once: true });
+            img.addEventListener("error", () => resolve(), { once: true });
+            setTimeout(resolve, 5000);
+          })
+    )
+  );
 };

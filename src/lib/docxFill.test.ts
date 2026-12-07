@@ -58,4 +58,14 @@ describe("Word template fill", () => {
     const xml = doc.getZip().file("word/document.xml")!.asText();
     ok(xml.includes(`<w:r>${RUN}<w:t xml:space="preserve">05/12/2026</w:t></w:r>`), xml);
   });
+
+  test("text inside header text boxes is never marked, so the header stays exactly as designed", async () => {
+    const { openTemplateSession, replaceAll, buildFile, edgesWithDrawings } = await import("./templateBuilder");
+    const original = new PizZip(await template().arrayBuffer());
+    const s = await openTemplateSession(template());
+    strictEqual(replaceAll(s, "טלפון", "<<טלפון>>"), 0);
+    ok(edgesWithDrawings(s).header);
+    const out = new PizZip(await buildFile(s).arrayBuffer());
+    strictEqual(out.file("word/header1.xml")!.asText(), original.file("word/header1.xml")!.asText());
+  });
 });

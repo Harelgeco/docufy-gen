@@ -9,8 +9,9 @@ import { toast } from "sonner";
 import { TourHint } from "@/components/TourHint";
 import {
   openTemplateSession, listParagraphs, replaceInParagraph, replaceAll, findOccurrences,
-  cleanFieldName, buildFile, TemplateSession, BuilderParagraph, UnsafeDocumentError,
+  cleanFieldName, buildFile, TemplateSession, BuilderParagraph, UnsafeDocumentError, edgesWithDrawings,
 } from "@/lib/templateBuilder";
+import { WordPageEdge } from "@/components/WordPageEdges";
 
 interface Props {
   file?: File;
@@ -225,6 +226,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
     onOpenChange(false);
   };
 
+  const edges = session ? edgesWithDrawings(session) : { header: false, footer: false };
   const isSample = paras.some((p) => p.text.includes("ישראל ישראלי"));
   const step = tourOn && isSample ? TOUR_STEPS.find((st) => paras.some((p) => p.text.includes(st.text))) : undefined;
   const stepPara = step ? paras.find((p) => p.text.includes(step.text)) : undefined;
@@ -282,8 +284,9 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
         <div className="flex-1 min-h-0 grid md:grid-cols-[1fr_260px] gap-4">
           <div ref={paperRef} className="relative overflow-auto rounded-md bg-muted p-4" onMouseUp={onMouseUp}>
             <div data-tour="paper" className="mx-auto max-w-[800px] min-h-full bg-card shadow-sm px-10 py-12 text-foreground" dir="auto">
+              {edges.header && file && <WordPageEdge file={file} edge="header" className="-mx-10 -mt-12 mb-4" />}
               {paras.map((p) =>
-                p.text.trim() === "" ? <div key={p.id} className="h-3" /> : (
+                p.text.trim() === "" ? (p.location === "body" ? <div key={p.id} className="h-3" /> : null) : (
                   <p
                     key={p.id}
                     data-pid={p.id}
@@ -296,6 +299,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
                   </p>
                 )
               )}
+              {edges.footer && file && <WordPageEdge file={file} edge="footer" className="-mx-10 -mb-12 mt-4" />}
             </div>
             {pending && (
               <div

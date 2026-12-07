@@ -8,9 +8,8 @@ import {
 import { ChevronDown } from "lucide-react";
 import Docxtemplater from "docxtemplater";
 import { fillOptions } from "@/lib/docxFill";
-import { prepareDocxForRender } from "@/lib/docxRenderPrep";
+import { renderWordDocument } from "@/lib/docxRenderPrep";
 import PizZip from "pizzip";
-import { renderAsync } from "docx-preview";
 import { translations, Language } from "@/lib/translations";
 
 interface DocumentPreviewProps {
@@ -92,8 +91,7 @@ export const DocumentPreview = ({
         });
 
         // Clear container and render with docx-preview to preserve formatting
-        containerRef.current.innerHTML = "";
-        await renderAsync(await prepareDocxForRender(outputBlob), containerRef.current, undefined, {
+        await renderWordDocument(outputBlob, containerRef.current, {
           className: "docx-wrapper",
           inWrapper: true,
           ignoreWidth: false,

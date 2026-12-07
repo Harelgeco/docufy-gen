@@ -9,11 +9,10 @@ import { ChevronDown } from "lucide-react";
 import Docxtemplater from "docxtemplater";
 import { fillOptions } from "@/lib/docxFill";
 import PizZip from "pizzip";
-import { renderAsync } from "docx-preview";
 import { translations, Language } from "@/lib/translations";
 import ImageModule from "docxtemplater-image-module-free";
 import { UploadedImage } from "@/components/ImageUploader";
-import { prepareDocxForRender } from "@/lib/docxRenderPrep";
+import { renderWordDocument } from "@/lib/docxRenderPrep";
 
 interface ManualDocumentPreviewProps {
   wordFile: File;
@@ -142,8 +141,7 @@ export const ManualDocumentPreview = ({
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         });
 
-        containerRef.current.innerHTML = "";
-        await renderAsync(await prepareDocxForRender(outputBlob), containerRef.current, undefined, {
+        await renderWordDocument(outputBlob, containerRef.current, {
           className: "docx-preview",
           inWrapper: true,
           ignoreWidth: false,
