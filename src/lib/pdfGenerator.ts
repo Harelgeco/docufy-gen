@@ -175,6 +175,18 @@ export class PDFGenerator {
         height: bounds.height,
         windowWidth: Math.max(document.documentElement.clientWidth, page.scrollWidth),
         windowHeight: Math.max(document.documentElement.clientHeight, page.scrollHeight),
+        // html2canvas draws text a little lower than the browser does, so a
+        // highlight (run background) would sit above its words. Move the
+        // highlight down with inline padding (never moves lines) and a gradient.
+        onclone: (doc) => {
+          doc.querySelectorAll<HTMLElement>('section.docx-wrapper span[style*="background-color"]').forEach((el) => {
+            const color = el.style.backgroundColor;
+            el.style.display = "inline";
+            el.style.backgroundColor = "transparent";
+            el.style.backgroundImage = `linear-gradient(to bottom, transparent 30%, ${color} 30%)`;
+            el.style.paddingBottom = "0.4em";
+          });
+        },
       });
       if (canvas.width === 0 || canvas.height === 0) throw new Error("Canvas is empty!");
 
