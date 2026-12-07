@@ -179,22 +179,34 @@ export class PDFGenerator {
         // highlight (run background) would sit above its words. Move the
         // highlight down with inline padding (never moves lines) and a gradient.
         onclone: (doc) => {
-          // html2canvas draws an underline word by word and skips the spaces,
-          // so "לכבוד רון" got a gap. Inside underlined text, use non-breaking
-          // spaces so the line is drawn as one continuous stroke.
+          // html2canvas draws an underline word by word and skips spaces, so
+          // "לכבוד רון" got a gap. Draw underlines as a background line on
+          // each underlined run instead, which also covers the spaces.
           const win = doc.defaultView;
-          const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
-          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-            const el = n.parentElement;
-            if (!el || !n.nodeValue || !n.nodeValue.includes(" ") || !el.closest("section.docx-wrapper")) continue;
-            const deco = win?.getComputedStyle(el).textDecorationLine ?? "";
-            if (deco.includes("underline")) n.nodeValue = n.nodeValue.replace(/ /g, "\u00A0");
-          }
+          doc.querySelectorAll<HTMLElement>("section.docx-wrapper span").forEach((el) => {
+            const cs = win?.getComputedStyle(el);
+            if (!cs || !cs.textDecorationLine.includes("underline")) return;
+            if (el.querySelector("span") || !el.textContent?.trim() && !el.style.backgroundColor) return;
+            const line = `linear-gradient(${cs.color}, ${cs.color})`;
+            el.dataset.pdfUnderline = line;
+            el.style.textDecoration = "none";
+            el.style.display = "inline";
+            el.style.backgroundImage = line;
+            el.style.backgroundRepeat = "no-repeat";
+            el.style.backgroundSize = "100% 1px";
+            el.style.backgroundPosition = "0 100%";
+            el.style.paddingBottom = "0.3em";
+          });
           doc.querySelectorAll<HTMLElement>('section.docx-wrapper span[style*="background-color"]').forEach((el) => {
             const color = el.style.backgroundColor;
             el.style.display = "inline";
             el.style.backgroundColor = "transparent";
-            el.style.backgroundImage = `linear-gradient(to bottom, transparent 30%, ${color} 30%)`;
+            const hl = `linear-gradient(to bottom, transparent 30%, ${color} 30%)`;
+            const ul = el.dataset.pdfUnderline;
+            el.style.backgroundImage = ul ? `${ul}, ${hl}` : hl;
+            el.style.backgroundRepeat = "no-repeat";
+            el.style.backgroundSize = ul ? "100% 1px, 100% 100%" : "100% 100%";
+            el.style.backgroundPosition = ul ? "0 100%, 0 0" : "0 0";
             el.style.paddingBottom = "0.4em";
           });
         },
