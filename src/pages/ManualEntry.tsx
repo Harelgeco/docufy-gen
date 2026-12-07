@@ -135,6 +135,34 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
 
   const allFilled = placeholders.length > 0 && placeholders.every((p) => fieldValues[p]?.trim());
 
+  const uploadBlock = (
+    <div className={wordFile ? "" : "max-w-xl mx-auto mb-12"}>
+          <PrivacyBadge className="mb-4" />
+          {isMobile && !wordFile && <MobileFieldsNotice />}
+          <FileUploader
+            title={t.uploadWord}
+            description={t.uploadWordDesc}
+            accept=".docx,.doc"
+            onFileSelect={setWordFile}
+            selectedFile={wordFile}
+            language={language}
+            className={wordFile ? "!p-4" : ""}
+            onEditFile={wordFile ? () => setBuilderOpen(true) : undefined}
+            editLabel={
+              language === "he"
+                ? placeholders.length
+                  ? `המשך סימון שדות (סומנו ${placeholders.length})`
+                  : "סמן שדות על המסמך"
+                : placeholders.length
+                  ? `Continue marking fields (${placeholders.length} marked)`
+                  : "Mark fields on the document"
+            }
+          />
+          <ReadyDocumentButton language={language} onPick={(f) => { setWordFile(f); setBuilderOpen(true); }} />
+          <TemplateBuilder file={wordFile} open={builderOpen && !isMobile} onOpenChange={setBuilderOpen} onComplete={setWordFile} language={language} />
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-background">
       <Header language={language} onLanguageChange={setLanguage} />
@@ -150,31 +178,7 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
           </p>
         </div>
 
-        {/* Template Upload */}
-        <div className="max-w-xl mx-auto mb-12">
-          <PrivacyBadge className="mb-4" />
-          {isMobile && !wordFile && <MobileFieldsNotice />}
-          <FileUploader
-            title={t.uploadWord}
-            description={t.uploadWordDesc}
-            accept=".docx,.doc"
-            onFileSelect={setWordFile}
-            selectedFile={wordFile}
-            language={language}
-            onEditFile={wordFile ? () => setBuilderOpen(true) : undefined}
-            editLabel={
-              language === "he"
-                ? placeholders.length
-                  ? `המשך סימון שדות (סומנו ${placeholders.length})`
-                  : "סמן שדות על המסמך"
-                : placeholders.length
-                  ? `Continue marking fields (${placeholders.length} marked)`
-                  : "Mark fields on the document"
-            }
-          />
-          <ReadyDocumentButton language={language} onPick={(f) => { setWordFile(f); setBuilderOpen(true); }} />
-          <TemplateBuilder file={wordFile} open={builderOpen && !isMobile} onOpenChange={setBuilderOpen} onComplete={setWordFile} language={language} />
-        </div>
+        {!wordFile && uploadBlock}
 
         {wordFile && placeholders.length > 0 && (
           <div dir={language === "he" ? "rtl" : "ltr"} className="max-w-3xl mx-auto mb-8 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
@@ -189,6 +193,7 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
         {wordFile && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-1 space-y-6 min-w-0">
+              {uploadBlock}
               {mobileTour && isMobile && !tourIntroDone && (
                 <TourHint target='[data-tour="manual-preview"]' title="הכנו לכם מסמך לדוגמה — השדות כבר מסומנים" onClose={endMobileTour}>
                   <p>במחשב מסמנים בעכבר את המקומות שמשתנים בכל מסמך. מהטלפון עשינו את זה בשבילכם — במכתב הזה סימנו:</p>

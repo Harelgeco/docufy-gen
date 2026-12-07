@@ -93,11 +93,6 @@ export const FileUploader = ({
             {selectedFile ? selectedFile.name : t.chooseFile}
           </div>
         </label>
-        {selectedFile && (
-          <p className="text-xs text-muted-foreground break-all text-center">
-            {t.fileSelected} {selectedFile.name}
-          </p>
-        )}
         {selectedFile && onEditFile && (
           <button
             type="button"
