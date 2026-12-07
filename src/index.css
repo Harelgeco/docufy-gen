@@ -123,7 +123,7 @@ All colors MUST be HSL.
 
 /* Word documents rendered in preview/PDF keep their own picture sizes */
 section.docx-preview img, section.docx-wrapper img, section.docx-preview svg, section.docx-wrapper svg { max-width: none; max-height: none; }
-section.docx-preview span[style*="background-color"], section.docx-wrapper span[style*="background-color"] { display: inline-block; max-width: 100%; text-indent: 0; }
+section.docx-preview span[style*="background-color"], section.docx-wrapper span[style*="background-color"] { display: inline; padding-block: 0.12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 /* Soft theme-coloured wash behind the whole page: starts under the top bar and
    fades out into the plain background colour just past the hero subtitle. */
