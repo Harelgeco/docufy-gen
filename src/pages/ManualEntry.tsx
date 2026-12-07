@@ -96,8 +96,8 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
         
         toast.success(
           language === "he"
-            ? `נמצאו ${uniquePlaceholders.length} שדות בתבנית`
-            : `Found ${uniquePlaceholders.length} fields in template`
+            ? `נמצאו ${uniquePlaceholders.length} שדות במסמך`
+            : `Found ${uniquePlaceholders.length} fields in the document`
         );
       } else {
         setPlaceholders([]);
@@ -108,8 +108,8 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
       console.error("Error parsing Word template:", error);
       toast.error(
         language === "he"
-          ? "שגיאה בקריאת קובץ התבנית"
-          : "Failed to parse Word template"
+          ? "שגיאה בקריאת המסמך"
+          : "Failed to read the document"
       );
     }
   };

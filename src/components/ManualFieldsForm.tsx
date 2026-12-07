@@ -109,8 +109,8 @@ export const ManualFieldsForm = ({
             </Label>
             <p className="text-xs text-muted-foreground mb-2">
               {language === "he"
-                ? "התמונות יוכנסו ל-{%תמונות} בתבנית"
-                : "Images will be inserted into {%images} in template"}
+                ? "התמונות יוכנסו ל-{%תמונות} במסמך"
+                : "Images will be inserted into {%images} in the document"}
             </p>
             <ImageUploader
               images={images}

@@ -29,7 +29,7 @@ interface Pending { pid: string; part: string; index: number; start: number; end
 
 const T = {
   he: {
-    title: "הפיכת מסמך לתבנית",
+    title: "סימון השדות במסמך",
     desc: "סמנו בעכבר טקסט שמשתנה בין מסמך למסמך (למשל שם), ותנו לו שם שדה.",
     fieldName: "שם השדה (למשל: שם פרטי)",
     replace: "הפוך לשדה",
@@ -39,7 +39,7 @@ const T = {
     fields: "שדות שנוצרו",
     none: "עדיין לא נוצרו שדות",
     continue: "המשך להפקת מסמכים",
-    download: "הורד תבנית Word",
+    download: "הורד את המסמך עם השדות",
     undo: "בטל אחרון",
     bad: "שם שדה לא תקין (עד 60 תווים, בלי < > { } & \" / \\)",
     oneLine: "יש לסמן טקסט בתוך שורה אחת",
@@ -48,7 +48,7 @@ const T = {
     dateSuggest: "זה התאריך של היום? לחצו כאן כדי שימולא אוטומטית בכל הנפקה (תאריך נוכחי)",
   },
   en: {
-    title: "Turn document into a template",
+    title: "Mark the fields in your document",
     desc: "Select text that changes between documents (e.g. a name) and give it a field name.",
     fieldName: "Field name (e.g. First name)",
     replace: "Make field",
@@ -58,7 +58,7 @@ const T = {
     fields: "Created fields",
     none: "No fields yet",
     continue: "Continue to generate",
-    download: "Download Word template",
+    download: "Download the marked document",
     undo: "Undo last",
     bad: "Invalid field name (max 60 chars, no < > { } & \" / \\)",
     oneLine: "Select text within a single line",
@@ -74,11 +74,13 @@ const TIPS: { he: Tip[]; en: Tip[] } = {
     { text: "שמות השדות יהיו הכותרות של העמודות בקובץ האקסל.", withExample: true },
     { text: 'סמנו תאריך וקראו לשדה "תאריך נוכחי" — היום ימולא לבד.' },
     { text: "התוכנה מייצרת לכם אקסל מותאם לשדות שבחרתם. תוכלו להוריד אותו בחלון הבא, באזור העלאת האקסל." },
+    { text: "משתמשים באותו מסמך שוב ושוב? הורידו אותו עכשיו, אחרי סימון השדות — בפעם הבאה רק העלו אותו, השדות כבר יש בו." },
   ],
   en: [
     { text: "Field names become the column headers in your Excel file.", withExample: true },
     { text: 'Select a date and name it "תאריך נוכחי" — today fills in automatically.' },
     { text: "A personalized Excel is created for your fields. Download it in the next window, in the Excel upload area." },
+    { text: "Using the same document again and again? Download it now, with the fields marked — next time just upload it, the fields are already there." },
   ],
 };
 
@@ -378,9 +380,9 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
               )}
             </div>
             <div className="flex shrink-0 flex-col gap-1.5">
-              <div className="grid grid-cols-2 gap-1.5">
-                <Button variant="ghost" size="sm" className="px-2" onClick={undo} disabled={!history.current.length}><Undo2 className="h-4 w-4" />{t.undo}</Button>
-                <Button variant="outline" size="sm" className="px-2" onClick={download} disabled={!fields.length}><Download className="h-4 w-4" />{t.download}</Button>
+              <div className="flex flex-col gap-1.5">
+                <Button variant="outline" size="sm" className="w-full" onClick={download} disabled={!fields.length}><Download className="h-4 w-4" />{t.download}</Button>
+                <Button variant="ghost" size="sm" className="w-full" onClick={undo} disabled={!history.current.length}><Undo2 className="h-4 w-4" />{t.undo}</Button>
               </div>
               <Button data-tour="continue" size="lg" onClick={finish} disabled={!fields.length}>{t.continue}<ArrowLeft className={`h-4 w-4 ${language === "en" ? "rotate-180" : ""}`} /></Button>
             </div>

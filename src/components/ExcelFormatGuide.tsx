@@ -13,7 +13,7 @@ const AUTO = "תאריך נוכחי";
 export function downloadExcelTemplate(fields: string[], language: "he" | "en") {
   if (!excelFieldColumns(fields).length) return;
   const wb = createExcelTemplate(fields, language);
-  XLSX.writeFile(wb, language === "he" ? "אקסל-לתבנית.xlsx" : "excel-template.xlsx");
+  XLSX.writeFile(wb, language === "he" ? "אקסל-למסמך.xlsx" : "excel-for-your-fields.xlsx");
 }
 
 export function ExampleTable({ headers, rows }: { headers: string[]; rows?: string[][] }) {
@@ -59,7 +59,7 @@ export function ExcelFormatGuide({ fields, language, onOpenChange }: { fields: s
           className="h-auto w-full whitespace-normal"
         >
           <Download className="h-4 w-4" />
-          {he ? "הורד אקסל מוכן לשדות התבנית" : "Download a ready Excel for your fields"}
+          {he ? "הורד אקסל מוכן לשדות שבמסמך" : "Download a ready Excel for your fields"}
         </Button>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
@@ -70,8 +70,8 @@ export function ExcelFormatGuide({ fields, language, onOpenChange }: { fields: s
               {personalized && has
                 ? (he ? "הטבלה מותאמת אישית לשדות שבחרתם במסמך. הכותרות כבר מוכנות — הורידו את הקובץ ומלאו את הפרטים מתחת לכל כותרת." : "This table is personalized to the fields you selected in your document. The headers are ready — download the file and fill in the details below each header.")
                 : he
-                ? "כל עמודה באקסל היא שדה בתבנית. הכותרת של העמודה צריכה להיות בדיוק שם השדה, בלי ה־<< >>."
-                : "Each column is a template field. The column header must be exactly the field name, without << >>."}
+                ? "כל עמודה באקסל היא שדה במסמך. הכותרת של העמודה צריכה להיות בדיוק שם השדה, בלי ה־<< >>."
+                : "Each column is a field in your document. The column header must be exactly the field name, without << >>."}
             </DialogDescription>
           </DialogHeader>
           <ul className="list-disc ps-5 text-sm space-y-1 text-foreground">
@@ -80,17 +80,17 @@ export function ExcelFormatGuide({ fields, language, onOpenChange }: { fields: s
             {fields.includes(AUTO) && <li>{he ? "\"תאריך נוכחי\" ממולא אוטומטית — אין צורך בעמודה." : "\"תאריך נוכחי\" fills automatically — no column needed."}</li>}
           </ul>
           <p className="text-sm font-medium">
-            {has ? (he ? "לפי התבנית שלכם:" : "Based on your template:") : (he ? "דוגמה:" : "Example:")}
+            {has ? (he ? "לפי השדות במסמך שלכם:" : "Based on the fields in your document:") : (he ? "דוגמה:" : "Example:")}
           </p>
           <ExampleTable headers={has ? cols : SAMPLE} rows={has ? undefined : SAMPLE_ROWS} />
           {has ? (
             <Button onClick={() => downloadExcelTemplate(fields, language)}>
               <Download className="h-4 w-4" />
-              {he ? "הורד קובץ אקסל מוכן לתבנית זו" : "Download a ready Excel for this template"}
+              {he ? "הורד קובץ אקסל מוכן לשדות האלה" : "Download a ready Excel for these fields"}
             </Button>
           ) : (
             <p className="text-xs text-muted-foreground">
-              {he ? "העלו תבנית וורד כדי לקבל קובץ אקסל מוכן עם השדות שלכם." : "Upload a Word template to get a ready Excel with your fields."}
+              {he ? "העלו מסמך Word כדי לקבל קובץ אקסל מוכן עם השדות שלכם." : "Upload a Word document to get a ready Excel with your fields."}
             </p>
           )}
         </DialogContent>

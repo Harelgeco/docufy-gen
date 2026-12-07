@@ -195,8 +195,8 @@ export function buildFile(s: TemplateSession): File {
     type: "blob",
     mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   }) as Blob;
-  const base = s.fileName.replace(/\.docx?$/i, "").replace(/-תבנית$/, "");
-  return new File([blob], `${base}-תבנית.docx`, { type: blob.type });
+  const base = s.fileName.replace(/\.docx?$/i, "").replace(/-עם-שדות$/, "");
+  return new File([blob], `${base}-עם-שדות.docx`, { type: blob.type });
 }
 
 export async function hasPlaceholders(file: File): Promise<boolean> {

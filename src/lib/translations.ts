@@ -9,14 +9,14 @@ export const translations = {
     
     // Hero
     heroTitle: "צור מסמכים מותאמים אישית תוך שניות",
-    heroDescription: "העלה את נתוני האקסל ותבנית הוורד שלך, בחר שמות וצור מסמכי PDF מותאמים אישית בקלות.",
+    heroDescription: "העלו את מסמך ה-Word שתרצו למלא אוטומטית וקובץ Excel עם הנתונים, בחרו רשומות וקבלו מסמך מותאם לכל אחת.",
     
     // Manual Entry Page
     manualHeroTitle: "הזנה ידנית של נתונים",
-    manualHeroDescription: "העלה תבנית וורד ומלא את השדות ידנית ליצירת מסמך מותאם אישית.",
-    fillFields: "מלא את השדות",
-    fillFieldsDesc: "מלא את השדות הבאים שנמצאו בתבנית",
-    noPlaceholders: "לא נמצאו שדות בתבנית. ודא שהתבנית מכילה שדות בפורמט <<שם שדה>>",
+    manualHeroDescription: "העלו מסמך Word ומלאו את השדות ידנית — בלי קובץ Excel.",
+    fillFields: "מלאו את השדות",
+    fillFieldsDesc: "מלאו את השדות הבאים שנמצאו במסמך",
+    noPlaceholders: "לא נמצאו שדות במסמך. סמנו את הפרטים שמשתנים — לחצו על ״סמן שדות על המסמך״",
     generateDocument: "צור מסמך",
     clearFields: "נקה שדות",
     
@@ -25,8 +25,8 @@ export const translations = {
     uploadExcelDesc: "גרור ושחרר או לחץ כדי לבחור את קובץ הנתונים שלך",
     noExcelHint: "אין לכם קובץ אקסל?",
     noExcelManualLink: "מלאו את הנתונים ידנית",
-    uploadWord: "העלה תבנית וורד",
-    uploadWordDesc: "גרור ושחרר או לחץ כדי לבחור את התבנית שלך",
+    uploadWord: "העלו את מסמך ה-Word שתרצו למלא אוטומטית",
+    uploadWordDesc: "כל מסמך Word רגיל — נסמן יחד את הפרטים שמשתנים",
     chooseFile: "בחר קובץ",
     fileSelected: "קובץ נבחר:",
     
@@ -38,7 +38,7 @@ export const translations = {
     // Field Mapping
     fieldMapping: "מיפוי שדות",
     excelHeaders: "כותרות אקסל",
-    wordPlaceholders: "מציינים בוורד",
+    wordPlaceholders: "שדות במסמך",
     
     // Name Selector
     selectNames: "בחר שמות",
@@ -60,17 +60,17 @@ export const translations = {
     documentPreview: "תצוגה מקדימה של מסמך",
     previewExpandHint: "לחץ כאן כדי לפתוח את התצוגה",
     previewCollapseHint: "לחץ כאן כדי לסגור את התצוגה",
-    template: "תבנית",
+    template: "מסמך",
     selectedName: "שם נבחר",
     dataToFill: "נתונים שימולאו:",
     uploadToPreview: "העלה קבצים ובחר שם כדי לראות תצוגה מקדימה",
-    uploadTemplateToStart: "העלה תבנית וורד כדי להתחיל",
+    uploadTemplateToStart: "העלו מסמך Word כדי להתחיל",
     empty: "(ריק)",
     
     // Template selector
-    selectTemplate: "בחר תבנית",
-    selectTemplateDesc: "בחר תבנית מוכנה מראש או העלה תבנית משלך",
-    uploadCustomTemplate: "העלה תבנית משלך",
+    selectTemplate: "בחרו מסמך",
+    selectTemplateDesc: "העלו מסמך Word משלכם",
+    uploadCustomTemplate: "העלו מסמך משלכם",
     orUploadOwn: "או העלה משלך",
     
     // Language selector
@@ -87,14 +87,14 @@ export const translations = {
     
     // Hero
     heroTitle: "Generate Custom Documents in Seconds",
-    heroDescription: "Upload your Excel data and Word template, select names, and create personalized PDF documents with ease.",
+    heroDescription: "Upload the Word document you want filled automatically and your Excel data, pick records, and get a personalized document for each.",
     
     // Manual Entry Page
     manualHeroTitle: "Manual Data Entry",
-    manualHeroDescription: "Upload a Word template and fill in the fields manually to create a customized document.",
+    manualHeroDescription: "Upload a Word document and fill the fields by hand — no Excel file needed.",
     fillFields: "Fill in Fields",
-    fillFieldsDesc: "Fill in the following fields found in the template",
-    noPlaceholders: "No fields found in template. Make sure the template contains fields in <<field name>> format",
+    fillFieldsDesc: "Fill in the fields found in your document",
+    noPlaceholders: "No fields found in this document. Mark the details that change — click \"Mark fields on the document\"",
     generateDocument: "Generate Document",
     clearFields: "Clear Fields",
     
@@ -103,8 +103,8 @@ export const translations = {
     uploadExcelDesc: "Drag and drop or click to select your data file",
     noExcelHint: "No Excel file?",
     noExcelManualLink: "Enter the data manually",
-    uploadWord: "Upload Word Template",
-    uploadWordDesc: "Drag and drop or click to select your template",
+    uploadWord: "Upload the Word document you want filled automatically",
+    uploadWordDesc: "Any regular Word document — we'll mark the details that change together",
     chooseFile: "Choose File",
     fileSelected: "File selected:",
     
@@ -116,7 +116,7 @@ export const translations = {
     // Field Mapping
     fieldMapping: "Field Mapping",
     excelHeaders: "Excel Headers",
-    wordPlaceholders: "Word Placeholders",
+    wordPlaceholders: "Fields in the document",
     
     // Name Selector
     selectNames: "Select Names",
@@ -138,17 +138,17 @@ export const translations = {
     documentPreview: "Document Preview",
     previewExpandHint: "Click here to open the preview",
     previewCollapseHint: "Click here to close the preview",
-    template: "Template",
+    template: "Document",
     selectedName: "Selected Name",
     dataToFill: "Data that will be filled:",
     uploadToPreview: "Upload files and select a name to see preview",
-    uploadTemplateToStart: "Upload a Word template to get started",
+    uploadTemplateToStart: "Upload a Word document to get started",
     empty: "(empty)",
     
     // Template selector
-    selectTemplate: "Select Template",
-    selectTemplateDesc: "Choose a pre-defined template or upload your own",
-    uploadCustomTemplate: "Upload Custom Template",
+    selectTemplate: "Select a document",
+    selectTemplateDesc: "Upload your own Word document",
+    uploadCustomTemplate: "Upload your own document",
     orUploadOwn: "or upload your own",
     
     // Language selector

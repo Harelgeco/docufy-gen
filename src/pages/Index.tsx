@@ -254,13 +254,13 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
         const placeholders = matches.map((match) => match.replace(/<<|>>/g, ""));
         const uniquePlaceholders = [...new Set(placeholders)];
         setWordPlaceholders(uniquePlaceholders);
-        toast.success(`Found ${uniquePlaceholders.length} placeholders in template`);
+        toast.success(`Found ${uniquePlaceholders.length} fields in the document`);
       } else {
         setBuilderOpen(true);
       }
     } catch (error) {
       console.error("Error parsing Word template:", error);
-      toast.error("Failed to parse Word template");
+      toast.error("Failed to read the document");
     }
   };
 

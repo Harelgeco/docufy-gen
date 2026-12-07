@@ -12,7 +12,7 @@ import { HeroIllustration } from "@/components/landing/HeroIllustration";
 import { LandingFaq } from "@/components/landing/LandingFaq";
 
 const steps = [
-  { icon: Upload, title: "מעלים קבצים", text: "תבנית Word עם שדות מסומנים, וקובץ Excel עם הנתונים." },
+  { icon: Upload, title: "מעלים קבצים", text: "מסמך Word עם שדות מסומנים, וקובץ Excel עם הנתונים." },
   { icon: MousePointerClick, title: "בוחרים רשומות", text: "בוחרים את השמות שעבורם רוצים מסמכים, או ממלאים את השדות ידנית." },
   { icon: FileDown, title: "מורידים PDF או Word", text: "צופים בתצוגה מקדימה ומורידים מסמך מותאם לכל רשומה." },
 ];
@@ -74,11 +74,11 @@ const Landing = () => {
         <section className="container mx-auto px-4 max-w-6xl py-12 md:py-20 grid gap-10 md:gap-12 md:grid-cols-2 items-center">
           <div>
             <motion.h1 {...fade(0)} className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">
-              אותה תבנית.<br />
+              אותו מסמך.<br />
               <span className="text-primary">מסמכים מותאמים,<br />בלי למלא הכול מחדש.</span>
             </motion.h1>
             <motion.p {...fade(0.08)} className="mt-5 text-lg text-muted-foreground leading-relaxed max-w-xl">
-              מעלים תבנית Word וקובץ Excel עם הנתונים, בוחרים רשומות ומפיקים מסמך מותאם לכל רשומה.
+              מעלים מסמך Word וקובץ Excel עם הנתונים, בוחרים רשומות ומפיקים מסמך מותאם לכל רשומה.
             </motion.p>
             <motion.div {...fade(0.16)} className="mt-8 flex flex-col sm:flex-row sm:items-center gap-3">
               <StartButton className="w-full sm:w-auto" />
@@ -119,7 +119,7 @@ const Landing = () => {
         <section className="bg-primary text-primary-foreground">
           <div className="container mx-auto px-4 max-w-3xl py-14 md:py-20 text-center">
             <h2 className="text-2xl md:text-3xl font-bold">מוכנים להפסיק להקליד את אותם פרטים שוב?</h2>
-            <p className="mt-3 opacity-85">מעלים תבנית ונתונים ומתחילים.</p>
+            <p className="mt-3 opacity-85">מעלים מסמך ונתונים ומתחילים.</p>
             <Button size="lg" variant="secondary" className="mt-8 h-12 min-w-44 px-8 text-base gap-2" onClick={() => navigate("/excel?tour=1")}>
               נסו בחינם <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             </Button>

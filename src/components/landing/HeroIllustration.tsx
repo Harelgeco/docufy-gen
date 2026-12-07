@@ -44,7 +44,7 @@ export const HeroIllustration = () => {
     </AnimatePresence>
   );
 
-  const tabs = ["תבנית", ...records.map((r) => r.name)];
+  const tabs = ["המסמך", ...records.map((r) => r.name)];
 
   return (
     <figure

@@ -23,12 +23,12 @@ export function ReadyDocumentButton({ language, onPick }: Props) {
         </span>
         <span>
           <span className="block text-sm font-semibold text-primary">
-            {he ? "אין לכם תבנית? צרו אותה בעצמכם" : "No template? Create one yourself"}
+            {he ? "יש לכם מסמך Word רגיל? סמנו עליו את הפרטים" : "Have a regular Word document? Mark the details on it"}
           </span>
           <span className="block text-xs text-muted-foreground">
             {he
-              ? "העלו מסמך Word מוכן לדוגמה וסמנו עליו בעכבר את הפרטים שמשתנים"
-              : "Upload a finished Word document and mark the changing details with your mouse"}
+              ? "העלו כל מסמך וסמנו בעכבר את הפרטים שמשתנים"
+              : "Upload any document and mark the changing details with your mouse"}
           </span>
         </span>
       </button>

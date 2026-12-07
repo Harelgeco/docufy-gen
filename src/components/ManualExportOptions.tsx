@@ -244,8 +244,8 @@ export const ManualExportOptions = ({
           </AlertTitle>
           <AlertDescription className="text-xs" dir={language === "he" ? "rtl" : "ltr"}>
             {language === "he"
-              ? "כדי שתמונות יופיעו במסמך, התבנית צריכה להכיל: {%תמונות} או {%תמונה1}"
-              : "For images to appear in the document, the template must contain {%images} or {%image1}"}
+              ? "כדי שתמונות יופיעו במסמך, צריך שיהיה בו: {%תמונות} או {%תמונה1}"
+              : "For images to appear in the document, it must contain {%images} or {%image1}"}
           </AlertDescription>
         </Alert>
       )}
