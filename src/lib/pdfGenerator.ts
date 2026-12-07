@@ -175,41 +175,10 @@ export class PDFGenerator {
         height: bounds.height,
         windowWidth: Math.max(document.documentElement.clientWidth, page.scrollWidth),
         windowHeight: Math.max(document.documentElement.clientHeight, page.scrollHeight),
-        // html2canvas draws text a little lower than the browser does, so a
-        // highlight (run background) would sit above its words. Move the
-        // highlight down with inline padding (never moves lines) and a gradient.
-        onclone: (doc) => {
-          // html2canvas draws an underline word by word and skips spaces, so
-          // "לכבוד רון" got a gap. Draw underlines as a background line on
-          // each underlined run instead, which also covers the spaces.
-          const win = doc.defaultView;
-          doc.querySelectorAll<HTMLElement>("section.docx-wrapper span").forEach((el) => {
-            const cs = win?.getComputedStyle(el);
-            if (!cs || !cs.textDecorationLine.includes("underline")) return;
-            if (el.querySelector("span") || !el.textContent?.trim() && !el.style.backgroundColor) return;
-            const line = `linear-gradient(${cs.color}, ${cs.color})`;
-            el.dataset.pdfUnderline = line;
-            el.style.textDecoration = "none";
-            el.style.display = "inline";
-            el.style.backgroundImage = line;
-            el.style.backgroundRepeat = "no-repeat";
-            el.style.backgroundSize = "100% 1px";
-            el.style.backgroundPosition = "0 100%";
-            el.style.paddingBottom = "0.3em";
-          });
-          doc.querySelectorAll<HTMLElement>('section.docx-wrapper span[style*="background-color"]').forEach((el) => {
-            const color = el.style.backgroundColor;
-            el.style.display = "inline";
-            el.style.backgroundColor = "transparent";
-            const hl = `linear-gradient(to bottom, transparent 30%, ${color} 30%)`;
-            const ul = el.dataset.pdfUnderline;
-            el.style.backgroundImage = ul ? `${ul}, ${hl}` : hl;
-            el.style.backgroundRepeat = "no-repeat";
-            el.style.backgroundSize = ul ? "100% 1px, 100% 100%" : "100% 100%";
-            el.style.backgroundPosition = ul ? "0 100%, 0 0" : "0 0";
-            el.style.paddingBottom = "0.4em";
-          });
-        },
+        // Let the browser itself paint the page (as in the on-screen preview).
+        // html2canvas's own text drawing sits lower than the browser's and
+        // splits underlines per word, which misplaced highlights and lines.
+        foreignObjectRendering: true,
       });
       if (canvas.width === 0 || canvas.height === 0) throw new Error("Canvas is empty!");
 
