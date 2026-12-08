@@ -1,4 +1,4 @@
-import { ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, Lightbulb } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,20 @@ export function TourHint({ title, children, onClose, floating, className, target
   const card = useRef<HTMLDivElement>(null);
   const [host, setHost] = useState<HTMLElement>();
   const [layout, setLayout] = useState<{ x: number; y: number; w: number; h: number; left: number; top: number; cw: number; ch: number; width: number; height: number }>();
+  useEffect(() => {
+    const dismissOutside = (event: MouseEvent) => {
+      if (!(event.target instanceof Node) || card.current?.contains(event.target)) return;
+      // Keep the highlighted upload/naming controls usable during their guided step.
+      const control = event.target instanceof Element ? event.target.closest("button, input, label, select, textarea, a") : null;
+      if (target && control && [...document.querySelectorAll(target)].some((element) => element.contains(control))) return;
+      // A drag selecting Word text is not an outside click. Keep its naming guidance.
+      const selection = window.getSelection();
+      if (selection && !selection.isCollapsed) return;
+      onClose();
+    };
+    document.addEventListener("click", dismissOutside, true);
+    return () => document.removeEventListener("click", dismissOutside, true);
+  }, [onClose, target]);
   useLayoutEffect(() => {
     if (!target) return;
     const dialog = anchor.current?.closest<HTMLElement>('[role="dialog"]');
