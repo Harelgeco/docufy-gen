@@ -233,9 +233,11 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
   const edges = session ? edgesWithDrawings(session) : { header: false, footer: false };
   // The course title stays after the name is marked, so the walkthrough keeps going.
   const isSample = paras.some((p) => p.text.includes("ישראל ישראלי") || p.text.includes("אישור השתתפות בקורס"));
-  const step = tourOn && isSample ? TOUR_STEPS.find((st) => paras.some((p) => p.text.includes(st.text))) : undefined;
+  // Only the first sample field is demonstrated step by step. Everything after
+  // that is an optional suggestion, never a required sequence.
+  const step = tourOn && isSample && paras.some((p) => p.text.includes(TOUR_STEPS[0].text)) ? TOUR_STEPS[0] : undefined;
   const stepPara = step ? paras.find((p) => p.text.includes(step.text)) : undefined;
-  const stepNo = step ? TOUR_STEPS.indexOf(step) + 1 : 0;
+  const pendingSuggestion = pending ? TOUR_STEPS.find((st) => st.text === pending.text) : undefined;
   const occurrences = pending && session ? findOccurrences(session, pending.text).length : 0;
 
   // Rotate through the tips automatically; the arrows let the user flip manually.
@@ -260,8 +262,9 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
     type Seg = { start: number; end: number; kind: "pending" | "ghost" | "hint" };
     const segs: Seg[] = [];
     if (pending && pending.pid === p.id) segs.push({ start: pending.start, end: pending.end, kind: "pending" });
-    else if (!pending && step) {
-      for (const st of TOUR_STEPS.slice(stepNo - 1, stepNo === 1 ? 1 : undefined)) {
+    else if (!pending && (step || (tourOn && isSample && fields.length > 0))) {
+      const suggestions = step ? [step] : TOUR_STEPS.slice(1);
+      for (const st of suggestions) {
         const i = p.text.indexOf(st.text);
         if (i < 0) continue;
         if (st !== step) segs.push({ start: i, end: i + st.text.length, kind: "hint" });
@@ -414,17 +417,31 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
         </div>
         {tourOn && onEndTour && paras.length > 0 && (
           <TourHint
-            target={pending ? '[data-tour="field-name"]' : step ? (stepNo === 1 ? '[data-tour="mark-text"]' : '[data-tour="paper"]') : fields.length >= (isSample ? 1 : 4) ? '[data-tour="continue"]' : '[data-tour="paper"]'}
-            title={pending ? (step ? `תנו לשדה את השם "${step.field}" ולחצו על הכפתור כדי לשמור` : "תנו לשדה שם ולחצו על הכפתור כדי לשמור אותו") : step ? (stepNo === 1 ? 'סמנו בעכבר את "ישראל ישראלי"' : `מעולה! עכשיו ${step.what} (${stepNo} מתוך ${TOUR_STEPS.length})`) : fields.length >= (isSample ? 1 : 4) ? 'מעולה! לחצו "המשך להפקת מסמכים"' : fields.length ? "מעולה! אפשר לסמן עוד פרטים" : "סמנו בעכבר פרט שמשתנה בין מסמך למסמך"}
+            target={pending ? '[data-tour="field-name"]' : step ? '[data-tour="mark-text"]' : '[data-tour="paper"]'}
+            title={pending
+              ? step && pending.text === step.text
+                ? `תנו לשדה את השם "${step.field}" ולחצו על הכפתור כדי לשמור`
+                : pendingSuggestion
+                  ? `אפשר לקרוא לשדה "${pendingSuggestion.field}" — או לבחור שם אחר`
+                  : "תנו לשדה שם שמתאר את הפרט שסימנתם"
+              : step
+                ? 'סמנו בעכבר את "ישראל ישראלי"'
+                : fields.length
+                  ? "אפשר לסמן עוד פרטים — אבל לא חובה"
+                  : "סמנו בעכבר פרט שמשתנה בין מסמך למסמך"}
             onClose={onEndTour}
           >
-            {pending ? (step?.field === CURRENT_DATE ? <>השם "תאריך נוכחי" ימלא את התאריך של היום בכל הנפקה.</> : undefined)
-              : step ? (stepNo === 1
+            {pending
+              ? pendingSuggestion?.field === CURRENT_DATE
+                ? <>זו הצעה בלבד. השם "תאריך נוכחי" ימלא את התאריך של היום בכל הנפקה.</>
+                : pendingSuggestion && !(step && pending.text === step.text)
+                  ? <>אין צורך לסמן את כל הפרטים — רק את אלה שאתם צריכים.</>
+                  : undefined
+              : step
                 ? <>גררו עליו כמו שהסמן מראה, ותנו לו את השם "שם מלא".</>
-                : <>"{TOUR_STEPS[stepNo - 2].text}" יוחלף אוטומטית בכל מסמך. גררו על "{step.text}" ותנו לו את השם "{step.field}". אפשר לסמן גם את הפרטים שמסומנים בקו.</>)
-              : fields.length >= (isSample ? 1 : 4) ? undefined
-              : fields.length ? <>סיימתם? לחצו "המשך להפקת מסמכים".</>
-              : <>גררו עליו (למשל שם) ותנו לו שם. לחיצה כפולה מסמנת מילה אחת.</>}
+                : fields.length
+                  ? <>הפרטים עם קו כחול הם הצעות בלבד. סמנו רק מה שאתם צריכים, או לחצו "המשך להפקת מסמכים".</>
+                  : <>גררו עליו (למשל שם) ותנו לו שם. לחיצה כפולה מסמנת מילה אחת.</>}
           </TourHint>
         )}
       </DialogContent>
