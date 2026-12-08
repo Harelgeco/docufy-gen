@@ -11,10 +11,12 @@ interface Props {
   floating?: boolean;
   className?: string;
   target?: string;
+  /** Extra room (px) added around the highlighted element, so a drag can start just outside it. */
+  pad?: number;
 }
 
 /** Temporary guide card for the free-trial walkthrough. */
-export function TourHint({ title, children, onClose, floating, className, target }: Props) {
+export function TourHint({ title, children, onClose, floating, className, target, pad = 6 }: Props) {
   const anchor = useRef<HTMLSpanElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const [host, setHost] = useState<HTMLElement>();
@@ -57,10 +59,10 @@ export function TourHint({ title, children, onClose, floating, className, target
           return (upload ?? item).getBoundingClientRect();
         });
         const rect = { left: Math.min(...rects.map((r) => r.left)), top: Math.min(...rects.map((r) => r.top)), right: Math.max(...rects.map((r) => r.right)), bottom: Math.max(...rects.map((r) => r.bottom)) };
-        const x = Math.max(4, rect.left - (origin?.left ?? 0) - 6);
-        const y = Math.max(4, rect.top - (origin?.top ?? 0) - 6);
-        const w = Math.max(0, Math.min(rect.right - (origin?.left ?? 0) + 6, width - 4) - x);
-        const h = Math.max(0, Math.min(rect.bottom - (origin?.top ?? 0) + 6, height - 4) - y);
+        const x = Math.max(4, rect.left - (origin?.left ?? 0) - pad);
+        const y = Math.max(4, rect.top - (origin?.top ?? 0) - pad);
+        const w = Math.max(0, Math.min(rect.right - (origin?.left ?? 0) + pad, width - 4) - x);
+        const h = Math.max(0, Math.min(rect.bottom - (origin?.top ?? 0) + pad, height - 4) - y);
         const cw = Math.min(360, width - 24);
         const ch = card.current?.offsetHeight ?? 150;
         let left = x + w / 2 - cw / 2;
@@ -78,7 +80,7 @@ export function TourHint({ title, children, onClose, floating, className, target
     };
     update();
     return () => cancelAnimationFrame(frame);
-  }, [target]);
+  }, [target, pad]);
   const hint = (
     <div
       ref={card}

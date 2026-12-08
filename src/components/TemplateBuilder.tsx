@@ -434,6 +434,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
         {tourOn && onEndTour && paras.length > 0 && (
           <TourHint
             target={pending ? '[data-tour="field-name"]' : step ? '[data-tour="mark-text"]' : '[data-tour="paper"]'}
+            pad={step && !pending ? 26 : 6}
             title={pending
               ? step && pending.text === step.text
                 ? `תנו לשדה את השם "${step.field}" ולחצו על הכפתור כדי לשמור`
