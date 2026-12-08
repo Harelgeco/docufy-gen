@@ -17,7 +17,6 @@ import PizZip from "pizzip";
 import { translations, Language } from "@/lib/translations";
 import { useSharedWordFile } from "@/lib/wordFileStore";
 import { TemplateBuilder } from "@/components/TemplateBuilder";
-import { ReadyDocumentButton } from "@/components/ReadyDocumentButton";
 import { ExcelFormatGuide } from "@/components/ExcelFormatGuide";
 import { excelHeaderIndex } from "@/lib/excelTemplate";
 import { TourHint } from "@/components/TourHint";
@@ -343,9 +342,6 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
             />
           <div data-tour="excel-guide" className="order-2 md:order-3">
             <ExcelFormatGuide fields={wordPlaceholders} language={language} onOpenChange={setExcelGuideOpen} />
-          </div>
-          <div className="order-4">
-            <ReadyDocumentButton language={language} onPick={(f) => { setWordFile(f); setBuilderOpen(true); }} />
           </div>
         </div>
         <TemplateBuilder file={wordFile} open={builderOpen && !isMobile} onOpenChange={setBuilderOpen} onComplete={setWordFile} onFinish={() => { if (!excelFile) { if (tourOn) endTour(); navigate("/manual"); } }} language={language} tourOn={tourOn} onEndTour={endTour} />

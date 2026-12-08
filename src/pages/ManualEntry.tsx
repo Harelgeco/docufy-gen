@@ -12,7 +12,6 @@ import { translations, Language } from "@/lib/translations";
 import { UploadedImage } from "@/components/ImageUploader";
 import { useSharedWordFile } from "@/lib/wordFileStore";
 import { TemplateBuilder } from "@/components/TemplateBuilder";
-import { ReadyDocumentButton } from "@/components/ReadyDocumentButton";
 import { PrivacyBadge } from "@/components/PrivacyBadge";
 import { MobileFieldsNotice } from "@/components/MobileFieldsNotice";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -158,7 +157,6 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
                   : "Mark fields on the document"
             }
           />
-          <ReadyDocumentButton language={language} onPick={(f) => { setWordFile(f); setBuilderOpen(true); }} />
           <TemplateBuilder file={wordFile} open={builderOpen && !isMobile} onOpenChange={setBuilderOpen} onComplete={setWordFile} language={language} />
     </div>
   );
