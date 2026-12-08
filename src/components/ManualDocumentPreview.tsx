@@ -202,22 +202,6 @@ export const ManualDocumentPreview = ({
               />
             )}
 
-            {/* Show filled values */}
-            <div className="mt-4 pt-4 border-t">
-              <h4 className="text-sm font-medium mb-2 text-muted-foreground">
-                {t.dataToFill}
-              </h4>
-              <div className="space-y-1">
-                {Object.entries(fieldValues).map(([key, value]) => (
-                  <div key={key} className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">{key}:</span>
-                    <span className="font-medium text-foreground">
-                      {value || t.empty}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
         </CollapsibleContent>
       </Collapsible>

@@ -59,7 +59,7 @@ export const DocumentPreview = ({
   const t = translations[language];
   const containerRef = useRef<HTMLDivElement>(null);
   const previewDataRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
 
   const hasPreview = Boolean(templateName && selectedName);
 
@@ -195,10 +195,7 @@ export const DocumentPreview = ({
                 <p className="text-sm text-muted-foreground">{t.selectedName}</p>
                 <p className="font-medium text-foreground">{selectedName}</p>
               </div>
-              <div className="p-4 border-2 border-border rounded-lg">
-                <p className="text-sm font-semibold mb-3 text-foreground">{t.dataToFill}</p>
-                <div ref={previewDataRef} className="max-h-[300px] overflow-y-auto" />
-              </div>
+              <div ref={previewDataRef} hidden />
             </div>
           </div>
         </CollapsibleContent>

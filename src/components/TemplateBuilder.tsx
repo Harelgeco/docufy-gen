@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, Fragment } from "react";
+import { useEffect, useRef, useState, Fragment , type ReactNode } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -163,6 +163,8 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
       x: rect.left - box.left + rect.width / 2, y: rect.bottom - box.top + paperRef.current.scrollTop + 6,
     });
     setName("");
+    // Our own highlight shows the chosen words while the name box has focus.
+    sel.removeAllRanges();
   };
 
   const snapshot = () => {
@@ -229,7 +231,8 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
   };
 
   const edges = session ? edgesWithDrawings(session) : { header: false, footer: false };
-  const isSample = paras.some((p) => p.text.includes("ישראל ישראלי"));
+  // The course title stays after the name is marked, so the walkthrough keeps going.
+  const isSample = paras.some((p) => p.text.includes("ישראל ישראלי") || p.text.includes("אישור השתתפות בקורס"));
   const step = tourOn && isSample ? TOUR_STEPS.find((st) => paras.some((p) => p.text.includes(st.text))) : undefined;
   const stepPara = step ? paras.find((p) => p.text.includes(step.text)) : undefined;
   const stepNo = step ? TOUR_STEPS.indexOf(step) + 1 : 0;
@@ -252,19 +255,42 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
       )
     );
 
-  // Shows a moving pointer sweeping over the exact words to select, without changing the text.
-  const renderWithGhost = (text: string, target: string) => {
-    const i = text.indexOf(target);
-    if (i < 0) return renderText(text);
-    return <>
-      {renderText(text.slice(0, i))}
-      <span className="tour-ghost relative">
-        {target}
-        <span aria-hidden="true" className="tour-ghost-sweep pointer-events-none absolute inset-y-0 rounded bg-ring/35" />
-        <MousePointer2 aria-hidden="true" className="tour-ghost-cursor pointer-events-none absolute top-1/2 h-4 w-4 fill-primary text-primary-foreground" />
-      </span>
-      {renderText(text.slice(i + target.length))}
-    </>;
+  // Paragraph with optional marks: the pending selection, the tour's moving pointer, and one-time hint underlines.
+  const renderPara = (p: BuilderParagraph) => {
+    type Seg = { start: number; end: number; kind: "pending" | "ghost" | "hint" };
+    const segs: Seg[] = [];
+    if (pending && pending.pid === p.id) segs.push({ start: pending.start, end: pending.end, kind: "pending" });
+    else if (!pending && step) {
+      for (const st of TOUR_STEPS.slice(stepNo - 1, stepNo === 1 ? 1 : undefined)) {
+        const i = p.text.indexOf(st.text);
+        if (i < 0) continue;
+        if (st !== step) segs.push({ start: i, end: i + st.text.length, kind: "hint" });
+        else if (p.id === stepPara?.id) segs.push({ start: i, end: i + st.text.length, kind: "ghost" });
+      }
+    }
+    if (!segs.length) return renderText(p.text);
+    segs.sort((a, b) => a.start - b.start);
+    const out: ReactNode[] = [];
+    let at = 0;
+    segs.forEach((g, n) => {
+      if (g.start < at) return;
+      out.push(<Fragment key={`t${n}`}>{renderText(p.text.slice(at, g.start))}</Fragment>);
+      const txt = p.text.slice(g.start, g.end);
+      out.push(g.kind === "pending" ? (
+        <mark key={n} className="rounded bg-ring/35 px-0.5 text-foreground ring-2 ring-ring">{txt}</mark>
+      ) : g.kind === "hint" ? (
+        <span key={n} className="tour-hint-underline relative">{txt}</span>
+      ) : (
+        <span key={n} data-tour="mark-text" className="tour-ghost relative">
+          {txt}
+          <span aria-hidden="true" className="tour-ghost-sweep pointer-events-none absolute inset-y-0 rounded bg-ring/35" />
+          <MousePointer2 aria-hidden="true" className="tour-ghost-cursor pointer-events-none absolute top-1/2 h-4 w-4 fill-primary text-primary-foreground" />
+        </span>
+      ));
+      at = g.end;
+    });
+    out.push(<Fragment key="end">{renderText(p.text.slice(at))}</Fragment>);
+    return out;
   };
 
   return (
@@ -277,7 +303,6 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
           setPending(undefined);
           window.getSelection()?.removeAllRanges();
         }}
-        onInteractOutside={(e) => e.preventDefault()}
       >
         <DialogHeader>
           <DialogTitle>{t.title}</DialogTitle>
@@ -292,12 +317,11 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
                   <p
                     key={p.id}
                     data-pid={p.id}
-                    data-tour={p.id === stepPara?.id ? "mark-text" : undefined}
-                    dir="auto"
+                                        dir="auto"
                     className={`mb-2 leading-relaxed selection:bg-ring/30 ${p.bold ? "font-semibold" : ""} ${p.location !== "body" ? "text-sm text-muted-foreground" : ""}`}
                     style={{ textAlign: p.align }}
                   >
-                    {p.id === stepPara?.id && step && !pending ? renderWithGhost(p.text, step.text) : renderText(p.text)}
+                    {renderPara(p)}
                   </p>
                 )
               )}
@@ -390,17 +414,17 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
         </div>
         {tourOn && onEndTour && paras.length > 0 && (
           <TourHint
-            target={pending ? '[data-tour="field-name"]' : step ? '[data-tour="mark-text"]' : fields.length >= (isSample ? 1 : 4) ? '[data-tour="continue"]' : fields.length ? '[data-tour="paper"], [data-tour="continue"]' : '[data-tour="paper"]'}
-            title={pending ? (step ? `תנו לשדה את השם "${step.field}" ולחצו על הכפתור כדי לשמור` : "תנו לשדה שם ולחצו על הכפתור כדי לשמור אותו") : step ? (stepNo === 1 ? "כך מגדירים שדות — המקומות במסמך שאליהם ייכנסו הערכים שתבחרו" : `מעולה! "${TOUR_STEPS[stepNo - 2].text}" סומן במסמך כ־<<${TOUR_STEPS[stepNo - 2].field}>>. נמשיך לסמן את השדות — ${stepNo} מתוך ${TOUR_STEPS.length}: ${step.what}`) : fields.length >= (isSample ? 1 : 4) ? 'מעולה! לחצו "המשך להפקת מסמכים"' : fields.length ? "מעולה! אפשר להמשיך ולסמן עוד שדות" : "כאן מגדירים את השדות — המקומות במסמך שיתמלאו בפרטים שתזינו"}
+            target={pending ? '[data-tour="field-name"]' : step ? (stepNo === 1 ? '[data-tour="mark-text"]' : '[data-tour="paper"]') : fields.length >= (isSample ? 1 : 4) ? '[data-tour="continue"]' : '[data-tour="paper"]'}
+            title={pending ? (step ? `תנו לשדה את השם "${step.field}" ולחצו על הכפתור כדי לשמור` : "תנו לשדה שם ולחצו על הכפתור כדי לשמור אותו") : step ? (stepNo === 1 ? 'סמנו בעכבר את "ישראל ישראלי"' : `מעולה! עכשיו ${step.what} (${stepNo} מתוך ${TOUR_STEPS.length})`) : fields.length >= (isSample ? 1 : 4) ? 'מעולה! לחצו "המשך להפקת מסמכים"' : fields.length ? "מעולה! אפשר לסמן עוד פרטים" : "סמנו בעכבר פרט שמשתנה בין מסמך למסמך"}
             onClose={onEndTour}
           >
             {pending ? (step?.field === CURRENT_DATE ? <>השם "תאריך נוכחי" ימלא את התאריך של היום בכל הנפקה.</> : undefined)
               : step ? (stepNo === 1
-                ? <>לדוגמה, סמנו את <b>כל</b> "ישראל ישראלי" (גררו עם העכבר כמו שהסמן מראה) וקראו לשדה "שם מלא".</>
-                : <>סמנו את <b>כל</b> "{step.text}" כמו שהסמן מראה, וקראו לשדה "{step.field}".</>)
+                ? <>גררו עליו כמו שהסמן מראה, ותנו לו את השם "שם מלא".</>
+                : <>"{TOUR_STEPS[stepNo - 2].text}" יוחלף אוטומטית בכל מסמך. גררו על "{step.text}" ותנו לו את השם "{step.field}". אפשר לסמן גם את הפרטים שמסומנים בקו.</>)
               : fields.length >= (isSample ? 1 : 4) ? undefined
-              : fields.length ? <>סמנו עוד פרטים שמשתנים בין מסמך למסמך. סיימתם? לחצו "המשך להפקת מסמכים".</>
-              : <>גררו את העכבר על טקסט שמשתנה בין מסמך למסמך (למשל שם מלא) ותנו לו שם שדה.<br />לחיצה כפולה מסמנת מילה אחת בלבד.</>}
+              : fields.length ? <>סיימתם? לחצו "המשך להפקת מסמכים".</>
+              : <>גררו עליו (למשל שם) ותנו לו שם. לחיצה כפולה מסמנת מילה אחת.</>}
           </TourHint>
         )}
       </DialogContent>

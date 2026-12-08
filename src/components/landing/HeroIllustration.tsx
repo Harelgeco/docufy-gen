@@ -53,10 +53,10 @@ export const HeroIllustration = () => {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="flex items-center gap-2 bg-primary px-3 py-2 text-xs text-primary-foreground">
+      <div className="flex items-center gap-2 bg-secondary px-3 py-2 text-xs text-secondary-foreground border-b border-border">
         <FileText className="w-4 h-4" aria-hidden="true" />
         <span>אישור_זכויות.docx</span>
-        <span className="mr-auto rounded-full bg-primary-foreground/15 px-2 py-0.5">המחשה</span>
+        <span className="mr-auto rounded-full bg-card px-2 py-0.5">המחשה</span>
       </div>
       <div className="flex flex-wrap gap-1.5 px-3 pt-3" role="tablist" aria-label="בחירת רשומה">
         {tabs.map((t, i) => (

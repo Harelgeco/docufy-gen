@@ -172,3 +172,8 @@ html { scroll-behavior: smooth; }
 @keyframes tour-ghost-cursor { 0%, 15% { inset-inline-start: 0; opacity: 1; } 70%, 85% { inset-inline-start: 100%; opacity: 1; } 100% { inset-inline-start: 100%; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tour-ghost-sweep { animation: none; width: 100%; } .tour-ghost-cursor { animation: none; } }
 
+
+/* Walkthrough: a one-time blue line drawn under other details the user can mark too. */
+.tour-hint-underline::after { content: ""; position: absolute; inset-inline-start: 0; bottom: -2px; height: 2px; width: 100%; background: hsl(var(--ring)); border-radius: 1px; animation: tour-hint-underline 1.2s ease-out both; }
+@keyframes tour-hint-underline { from { width: 0; } to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .tour-hint-underline::after { animation: none; } }

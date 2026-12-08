@@ -290,7 +290,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
 
         {tourStep === "word" && (
           <TourHint target='[data-tour="word-upload"]' title="העלו מסמך Word מוכן משלכם — או התנסו במסמך לדוגמה, וערכו אותו בעצמכם!" onClose={endTour}>
-            <Button size="sm" className="mt-1" onClick={() => { setWordFile(createSampleDocx()); setBuilderOpen(true); }}>טען מסמך לדוגמה</Button>
+            <Button size="sm" variant="secondary" className="mt-1" onClick={() => { setWordFile(createSampleDocx()); setBuilderOpen(true); }}>טען מסמך לדוגמה</Button>
           </TourHint>
         )}
         {tourStep === "excel" && !excelGuideOpen && (
@@ -306,7 +306,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
             <div className={`order-1 flex flex-col gap-2 ${tourStep === "excel" ? "tour-glow" : ""}`}>
             <FileUploader
             tourTarget="excel-upload"
-            className="flex-1 min-h-[336px]"
+            className="min-h-[336px] md:h-[380px]"
             title={t.uploadExcel}
             description={t.uploadExcelDesc}
             accept=".xlsx,.xls"
@@ -323,7 +323,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
             </div>
             <FileUploader
               tourTarget="word-upload"
-              className={`order-3 min-h-[336px] md:order-2 ${tourStep === "word" ? "tour-glow" : ""}`}
+              className={`order-3 min-h-[336px] md:h-[380px] md:self-start md:order-2 ${tourStep === "word" ? "tour-glow" : ""}`}
               title={t.uploadWord}
               description={t.uploadWordDesc}
               accept=".docx,.doc"

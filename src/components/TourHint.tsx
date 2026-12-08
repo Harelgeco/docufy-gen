@@ -1,6 +1,6 @@
 import { ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { X, Sparkles } from "lucide-react";
+import { X, Lightbulb } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -79,7 +79,7 @@ export function TourHint({ title, children, onClose, floating, className, target
       style={target && layout ? { left: layout.left, top: layout.top, width: layout.cw } : undefined}
     >
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-        <Sparkles className="h-4 w-4" />
+        <Lightbulb className="h-4 w-4" />
       </span>
       <div className="flex-1 space-y-2">
         <p className="font-semibold text-sm leading-snug">{title}</p>
