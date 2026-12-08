@@ -162,7 +162,8 @@ export function replaceInParagraph(
 /** All occurrences of `needle` across the document: [{part,index,start}] */
 export function findOccurrences(s: TemplateSession, needle: string) {
   const res: { part: string; index: number; start: number }[] = [];
-  if (!needle) return res;
+  // Blank form lines can represent unrelated details (name, ID, etc.).
+  if (!needle || /^[_\s]+$/.test(needle)) return res;
   for (const para of listParagraphs(s)) {
     let i = para.text.indexOf(needle);
     while (i !== -1) {
@@ -178,6 +179,20 @@ export function replaceAll(s: TemplateSession, needle: string, replacement: stri
   const occ = findOccurrences(s, needle).reverse();
   for (const o of occ) replaceInParagraph(s, o.part, o.index, o.start, o.start + needle.length, replacement);
   return occ.length;
+}
+
+/** Only an explicit all-occurrences action may replace other copies. */
+export function replaceSelection(
+  s: TemplateSession,
+  selection: { part: string; index: number; start: number; end: number; text: string },
+  replacement: string,
+  all = false,
+) {
+  if (all && findOccurrences(s, selection.text).length > 1) {
+    return replaceAll(s, selection.text, replacement);
+  }
+  replaceInParagraph(s, selection.part, selection.index, selection.start, selection.end, replacement);
+  return 1;
 }
 
 /** Validates a field label. Returns cleaned name or null. */

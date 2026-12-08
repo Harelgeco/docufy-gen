@@ -1,6 +1,7 @@
 # Project rules
 
 - Guided walkthrough spotlights track live target bounds; mount editor guidance inside its dialog so selection and field controls remain interactive.
+- Field saves use `replaceSelection` with single-selection scope by default; only explicit all-occurrences actions may replace duplicates, and underscore-only blanks never match because they can represent unrelated details.
 
 - PDF export captures each rendered Word page separately, excluding preview-container spacing and shadows, so original page dimensions and document content remain intact.
 - The visual template builder edits only the selected Word text nodes in place and rejects any XML part with DOCTYPE/ENTITY declarations, so original formatting is kept and XXE is impossible.

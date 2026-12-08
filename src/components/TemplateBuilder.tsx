@@ -8,7 +8,7 @@ import { ExampleTable } from "@/components/ExcelFormatGuide";
 import { toast } from "sonner";
 import { TourHint } from "@/components/TourHint";
 import {
-  openTemplateSession, listParagraphs, replaceInParagraph, replaceAll, findOccurrences,
+  openTemplateSession, listParagraphs, replaceSelection, findOccurrences,
   cleanFieldName, buildFile, TemplateSession, BuilderParagraph, UnsafeDocumentError, edgesWithDrawings,
 } from "@/lib/templateBuilder";
 import { WordPageEdge } from "@/components/WordPageEdges";
@@ -181,8 +181,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
     if (!clean) { toast.error(t.bad); return; }
     snapshot();
     const tag = `<<${clean}>>`;
-    if (all) replaceAll(session, pending.text, tag);
-    else replaceInParagraph(session, pending.part, pending.index, pending.start, pending.end, tag);
+    replaceSelection(session, pending, tag, all);
     setParas(listParagraphs(session));
     setFields((f) => (f.includes(clean) ? f : [...f, clean]));
     setPending(undefined);
@@ -344,7 +343,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
                   maxLength={60}
                   placeholder={t.fieldName}
                   onChange={(e) => setName(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter") apply(occurrences > 1); if (e.key === "Escape") setPending(undefined); }}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); apply(false); } if (e.key === "Escape") setPending(undefined); }}
                 />
                 {looksLikeDate(pending.text) && name !== CURRENT_DATE && (
                   <button
