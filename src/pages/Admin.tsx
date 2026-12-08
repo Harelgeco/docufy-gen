@@ -19,7 +19,7 @@ type Row = {
 type Pending = { kind: "admin" | "block" | "unblock" | "delete"; row: Row } | null;
 
 const fmt = (d: string | null) =>
-  d ? new Date(d).toLocaleString("he-IL", { dateStyle: "short", timeStyle: "short" }) : "—";
+  d ? new Date(d).toLocaleString("he-IL", { dateStyle: "short", timeStyle: "short" }) : "-";
 
 const Admin = () => {
   const [state, setState] = useState<"loading" | "denied" | "ok">("loading");

@@ -14,7 +14,7 @@ export function MobileFieldsNotice({ tour, onEndTour }: { tour?: boolean; onEndT
   };
   const share = async () => {
     const url = `${window.location.origin}/excel`;
-    const text = "רגע-דוק — לפתוח מהמחשב כדי לסמן שדות במסמך Word";
+    const text = "רגע-דוק - לפתוח מהמחשב כדי לסמן שדות במסמך Word";
     if (navigator.share) {
       try { await navigator.share({ title: "רגע-דוק", text, url }); } catch { /* cancelled */ }
     } else {
@@ -32,7 +32,7 @@ export function MobileFieldsNotice({ tour, onEndTour }: { tour?: boolean; onEndT
       </p>
       {tour && (
         <TourHint target='[data-tour="mobile-demo"]' title="מהטלפון מתחילים מהדגמה מוכנה" onClose={() => onEndTour?.()}>
-          לחצו כאן — נטען מכתב לדוגמה שהשדות בו כבר מסומנים, ותראו איך ממלאים אותו.
+          לחצו כאן - נטען מכתב לדוגמה שהשדות בו כבר מסומנים, ותראו איך ממלאים אותו.
         </TourHint>
       )}
       <Button data-tour="mobile-demo" className="w-full gap-2" onClick={startDemo}>

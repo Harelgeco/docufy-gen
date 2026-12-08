@@ -117,7 +117,7 @@ export function TourHint({ title, children, onClose, floating, className, target
   return <><span ref={anchor} />{host && layout && createPortal(
     <div className={cn("tour-spotlight pointer-events-none inset-0 z-[60]", host === document.body ? "fixed" : "absolute")}>
       {/* One dimmer with a cut-out hole: a single layer has no seams between pieces.
-          It never captures clicks — the document listener closes the guide, so the
+          It never captures clicks - the document listener closes the guide, so the
           control under the pointer (e.g. removing a file) still works. */}
       <div
         className="tour-dimmer pointer-events-none absolute inset-0"

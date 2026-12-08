@@ -94,7 +94,7 @@ export function useIssueGate(draft: IssueDraft | undefined, handlers: Record<Iss
       onAuthComplete={() => setOpen(false)}
       returnTo={returnTo}
       title={mode === "signup" ? "המסמכים שלכם מוכנים!" : undefined}
-      description="הירשמו או התחברו בחינם כדי להוריד — העבודה נשמרת בדפדפן זה ל־24 שעות, גם במעבר לאימות האימייל"
+      description="הירשמו או התחברו בחינם כדי להוריד - העבודה נשמרת בדפדפן זה ל־24 שעות, גם במעבר לאימות האימייל"
     />
   );
 

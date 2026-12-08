@@ -33,8 +33,8 @@ The production site is generated in `dist/` and can be hosted as a static websit
 
 ## Main product areas
 
-- `/` — product landing page
-- `/excel` — Excel-based document generation
-- `/manual` — manual data entry
-- `/privacy` — privacy policy
-- `/terms` — terms of use
+- `/` - product landing page
+- `/excel` - Excel-based document generation
+- `/manual` - manual data entry
+- `/privacy` - privacy policy
+- `/terms` - terms of use

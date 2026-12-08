@@ -13,10 +13,10 @@ export const translations = {
     
     // Manual Entry Page
     manualHeroTitle: "הזנה ידנית של נתונים",
-    manualHeroDescription: "העלו מסמך Word ומלאו את השדות ידנית — בלי קובץ Excel.",
+    manualHeroDescription: "העלו מסמך Word ומלאו את השדות ידנית - בלי קובץ Excel.",
     fillFields: "מלאו את השדות",
     fillFieldsDesc: "מלאו את השדות הבאים שנמצאו במסמך",
-    noPlaceholders: "לא נמצאו שדות במסמך. סמנו את הפרטים שמשתנים — לחצו על ״סמן שדות על המסמך״",
+    noPlaceholders: "לא נמצאו שדות במסמך. סמנו את הפרטים שמשתנים - לחצו על ״סמן שדות על המסמך״",
     generateDocument: "צור מסמך",
     clearFields: "נקה שדות",
     
@@ -26,7 +26,7 @@ export const translations = {
     noExcelHint: "אין לכם קובץ אקסל?",
     noExcelManualLink: "מלאו את הנתונים ידנית",
     uploadWord: "העלו את מסמך ה-Word שתרצו למלא אוטומטית",
-    uploadWordDesc: "כל מסמך Word רגיל — נסמן יחד את הפרטים שמשתנים",
+    uploadWordDesc: "כל מסמך Word רגיל - נסמן יחד את הפרטים שמשתנים",
     chooseFile: "בחר קובץ",
     removeFile: "הסר קובץ",
     fileSelected: "קובץ נבחר:",
@@ -92,10 +92,10 @@ export const translations = {
     
     // Manual Entry Page
     manualHeroTitle: "Manual Data Entry",
-    manualHeroDescription: "Upload a Word document and fill the fields by hand — no Excel file needed.",
+    manualHeroDescription: "Upload a Word document and fill the fields by hand - no Excel file needed.",
     fillFields: "Fill in Fields",
     fillFieldsDesc: "Fill in the fields found in your document",
-    noPlaceholders: "No fields found in this document. Mark the details that change — click \"Mark fields on the document\"",
+    noPlaceholders: "No fields found in this document. Mark the details that change - click \"Mark fields on the document\"",
     generateDocument: "Generate Document",
     clearFields: "Clear Fields",
     
@@ -105,7 +105,7 @@ export const translations = {
     noExcelHint: "No Excel file?",
     noExcelManualLink: "Enter the data manually",
     uploadWord: "Upload the Word document you want filled automatically",
-    uploadWordDesc: "Any regular Word document — we'll mark the details that change together",
+    uploadWordDesc: "Any regular Word document - we'll mark the details that change together",
     chooseFile: "Choose File",
     removeFile: "Remove file",
     fileSelected: "File selected:",

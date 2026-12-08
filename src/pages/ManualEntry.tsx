@@ -231,18 +231,18 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
             <div className="lg:col-span-1 space-y-6 min-w-0">
               {uploadBlock}
               {mobileTour && isMobile && !tourIntroDone && (
-                <TourHint target='[data-tour="manual-preview"]' title="הכנו לכם מסמך לדוגמה — השדות כבר מסומנים" onClose={endMobileTour}>
-                  <p>במחשב מסמנים בעכבר את המקומות שמשתנים בכל מסמך. מהטלפון עשינו את זה בשבילכם — במכתב הזה סימנו:</p>
+                <TourHint target='[data-tour="manual-preview"]' title="הכנו לכם מסמך לדוגמה - השדות כבר מסומנים" onClose={endMobileTour}>
+                  <p>במחשב מסמנים בעכבר את המקומות שמשתנים בכל מסמך. מהטלפון עשינו את זה בשבילכם - במכתב הזה סימנו:</p>
                   <div className="my-2 flex flex-wrap gap-1.5">
                     {placeholders.map((p) => <span key={p} className="rounded bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{`<<${p}>>`}</span>)}
                   </div>
-                  <p>גללו למטה למסמך וראו איפה כל שדה נמצא — בכל אחד מהם ייכנס הערך שתמלאו.</p>
+                  <p>גללו למטה למסמך וראו איפה כל שדה נמצא - בכל אחד מהם ייכנס הערך שתמלאו.</p>
                   <Button size="sm" className="mt-3 w-full" onClick={() => setTourIntroDone(true)}>הבנתי, בואו נמלא</Button>
                 </TourHint>
               )}
               {mobileTour && isMobile && tourIntroDone && (
                 <TourHint target={allFilled ? '[data-tour="manual-export"]' : undefined} title={allFilled ? "מעולה! עכשיו הפיקו את המסמך" : "מלאו מה ייכנס בכל שדה"} onClose={endMobileTour}>
-                  {allFilled ? "לחצו על הפקת PDF או הורדת Word — המסמך ייצא עם הערכים שמילאתם." : "הקלידו שם, תעודת זהות, ציון ותאריך. התצוגה המקדימה למטה תתעדכן בהתאם."}
+                  {allFilled ? "לחצו על הפקת PDF או הורדת Word - המסמך ייצא עם הערכים שמילאתם." : "הקלידו שם, תעודת זהות, ציון ותאריך. התצוגה המקדימה למטה תתעדכן בהתאם."}
                 </TourHint>
               )}
               <div data-tour="manual-fields">

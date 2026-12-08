@@ -72,15 +72,15 @@ const T = {
 const TIPS: { he: Tip[]; en: Tip[] } = {
   he: [
     { text: "שמות השדות יהיו הכותרות של העמודות בקובץ האקסל.", withExample: true },
-    { text: 'סמנו תאריך וקראו לשדה "תאריך נוכחי" — היום ימולא לבד.' },
+    { text: 'סמנו תאריך וקראו לשדה "תאריך נוכחי" - היום ימולא לבד.' },
     { text: "התוכנה מייצרת לכם אקסל מותאם לשדות שבחרתם. תוכלו להוריד אותו בחלון הבא, באזור העלאת האקסל." },
-    { text: "משתמשים באותו מסמך שוב ושוב? הורידו אותו עכשיו, אחרי סימון השדות — בפעם הבאה רק העלו אותו, השדות כבר יש בו." },
+    { text: "משתמשים באותו מסמך שוב ושוב? הורידו אותו עכשיו, אחרי סימון השדות - בפעם הבאה רק העלו אותו, השדות כבר יש בו." },
   ],
   en: [
     { text: "Field names become the column headers in your Excel file.", withExample: true },
-    { text: 'Select a date and name it "תאריך נוכחי" — today fills in automatically.' },
+    { text: 'Select a date and name it "תאריך נוכחי" - today fills in automatically.' },
     { text: "A personalized Excel is created for your fields. Download it in the next window, in the Excel upload area." },
-    { text: "Using the same document again and again? Download it now, with the fields marked — next time just upload it, the fields are already there." },
+    { text: "Using the same document again and again? Download it now, with the fields marked - next time just upload it, the fields are already there." },
   ],
 };
 
@@ -440,7 +440,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
               ? step && pending.text === step.text
                 ? `תנו לשדה את השם "${step.field}" ולחצו על הכפתור כדי לשמור`
                 : pendingSuggestion
-                  ? `אפשר לקרוא לשדה "${pendingSuggestion.field}" — או לבחור שם אחר`
+                  ? `אפשר לקרוא לשדה "${pendingSuggestion.field}" - או לבחור שם אחר`
                   : "תנו לשדה שם שמתאר את הפרט שסימנתם"
               : step
                 ? 'סמנו בעכבר את "ישראל ישראלי"'
@@ -453,7 +453,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
               ? pendingSuggestion?.field === CURRENT_DATE
                 ? <>זו הצעה בלבד. השם "תאריך נוכחי" ימלא את התאריך של היום בכל הנפקה.</>
                 : pendingSuggestion && !(step && pending.text === step.text)
-                  ? <>אין צורך לסמן את כל הפרטים — רק את אלה שאתם צריכים.</>
+                  ? <>אין צורך לסמן את כל הפרטים - רק את אלה שאתם צריכים.</>
                   : undefined
               : step
                 ? <>ככה מגדירים את הפרטים שתרצו לשנות כל טופס</>

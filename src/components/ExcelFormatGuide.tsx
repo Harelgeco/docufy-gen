@@ -68,7 +68,7 @@ export function ExcelFormatGuide({ fields, language, onOpenChange }: { fields: s
             <DialogTitle>{personalized ? (he ? "האקסל המותאם שלכם" : "Your personalized Excel") : (he ? "איך להכין את קובץ האקסל" : "Preparing your Excel file")}</DialogTitle>
             <DialogDescription>
               {personalized && has
-                ? (he ? "הטבלה מותאמת אישית לשדות שבחרתם במסמך. הכותרות כבר מוכנות — הורידו את הקובץ ומלאו את הפרטים מתחת לכל כותרת." : "This table is personalized to the fields you selected in your document. The headers are ready — download the file and fill in the details below each header.")
+                ? (he ? "הטבלה מותאמת אישית לשדות שבחרתם במסמך. הכותרות כבר מוכנות - הורידו את הקובץ ומלאו את הפרטים מתחת לכל כותרת." : "This table is personalized to the fields you selected in your document. The headers are ready - download the file and fill in the details below each header.")
                 : he
                 ? "כל עמודה באקסל היא שדה במסמך. הכותרת של העמודה צריכה להיות בדיוק שם השדה, בלי ה־<< >>."
                 : "Each column is a field in your document. The column header must be exactly the field name, without << >>."}
@@ -77,7 +77,7 @@ export function ExcelFormatGuide({ fields, language, onOpenChange }: { fields: s
           <ul className="list-disc ps-5 text-sm space-y-1 text-foreground">
             <li>{he ? "שורה 1: כותרות העמודות = שמות השדות." : "Row 1: column headers = field names."}</li>
             <li>{he ? "משורה 2 והלאה: שורה אחת לכל מסמך." : "Row 2 onward: one row per document."}</li>
-            {fields.includes(AUTO) && <li>{he ? "\"תאריך נוכחי\" ממולא אוטומטית — אין צורך בעמודה." : "\"תאריך נוכחי\" fills automatically — no column needed."}</li>}
+            {fields.includes(AUTO) && <li>{he ? "\"תאריך נוכחי\" ממולא אוטומטית - אין צורך בעמודה." : "\"תאריך נוכחי\" fills automatically - no column needed."}</li>}
           </ul>
           <p className="text-sm font-medium">
             {has ? (he ? "לפי השדות במסמך שלכם:" : "Based on the fields in your document:") : (he ? "דוגמה:" : "Example:")}
