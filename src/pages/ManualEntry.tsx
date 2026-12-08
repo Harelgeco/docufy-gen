@@ -20,6 +20,7 @@ import type { IssueDraft } from "@/lib/issueRecovery";
 import { Button } from "@/components/ui/button";
 import { Link, useSearchParams } from "react-router-dom";
 import { TourHint } from "@/components/TourHint";
+import { FileText, RefreshCw, Wand2 } from "lucide-react";
 
 const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   const [wordFile, setWordFile] = useSharedWordFile();
@@ -136,27 +137,47 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
 
   const uploadBlock = (
     <div className={wordFile ? "" : "max-w-xl mx-auto mb-12"}>
-          <PrivacyBadge className="mb-4" />
+          {!wordFile && <PrivacyBadge className="mb-4" />}
           {isMobile && !wordFile && <MobileFieldsNotice />}
+          {wordFile ? (
+            <div dir={language === "he" ? "rtl" : "ltr"} className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm">
+              <FileText className="h-4 w-4 shrink-0 text-primary" />
+              <span className="min-w-0 flex-1 truncate font-medium" title={wordFile.name}>{wordFile.name}</span>
+              {!isMobile && (
+                <Button size="sm" variant="outline" className="h-8 shrink-0" onClick={() => setBuilderOpen(true)}>
+                  <Wand2 className="h-3.5 w-3.5" />
+                  {language === "he" ? (placeholders.length ? `ערוך שדות (${placeholders.length})` : "סמן שדות") : (placeholders.length ? `Edit fields (${placeholders.length})` : "Mark fields")}
+                </Button>
+              )}
+              <Button size="sm" variant="ghost" className="h-8 shrink-0" asChild>
+                <label className="cursor-pointer">
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  {language === "he" ? "החלף קובץ" : "Replace"}
+                  <input type="file" accept=".docx,.doc" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) setWordFile(f); e.target.value = ""; }} />
+                </label>
+              </Button>
+            </div>
+          ) : (
           <FileUploader
-            title={t.uploadWord}
-            description={t.uploadWordDesc}
-            accept=".docx,.doc"
-            onFileSelect={setWordFile}
-            selectedFile={wordFile}
-            language={language}
-            className={wordFile ? "!p-4" : ""}
-            onEditFile={wordFile ? () => setBuilderOpen(true) : undefined}
-            editLabel={
-              language === "he"
-                ? placeholders.length
-                  ? `המשך סימון שדות (סומנו ${placeholders.length})`
-                  : "סמן שדות על המסמך"
-                : placeholders.length
-                  ? `Continue marking fields (${placeholders.length} marked)`
-                  : "Mark fields on the document"
-            }
-          />
+              title={t.uploadWord}
+              description={t.uploadWordDesc}
+              accept=".docx,.doc"
+              onFileSelect={setWordFile}
+              selectedFile={wordFile}
+              language={language}
+              className={wordFile ? "!p-4" : ""}
+              onEditFile={wordFile ? () => setBuilderOpen(true) : undefined}
+              editLabel={
+                language === "he"
+                  ? placeholders.length
+                    ? `המשך סימון שדות (סומנו ${placeholders.length})`
+                    : "סמן שדות על המסמך"
+                  : placeholders.length
+                    ? `Continue marking fields (${placeholders.length} marked)`
+                    : "Mark fields on the document"
+              }
+            />
+            )}
           <TemplateBuilder file={wordFile} open={builderOpen && !isMobile} onOpenChange={setBuilderOpen} onComplete={setWordFile} language={language} />
     </div>
   );
@@ -167,13 +188,15 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
 
       <main className="container mx-auto px-4 py-12">
         {/* Hero Section */}
-        <div className="text-center mb-12 max-w-3xl mx-auto">
-          <h2 className="text-4xl font-bold mb-4 text-foreground">
+        <div className={`text-center max-w-3xl mx-auto ${wordFile ? "mb-6" : "mb-12"}`}>
+          <h2 className={`font-bold text-foreground ${wordFile ? "text-2xl" : "text-4xl mb-4"}`}>
             {t.manualHeroTitle}
           </h2>
-          <p className="text-lg text-muted-foreground">
-            {t.manualHeroDescription}
-          </p>
+          {!wordFile && (
+            <p className="text-lg text-muted-foreground">
+              {t.manualHeroDescription}
+            </p>
+          )}
         </div>
 
         {!wordFile && uploadBlock}

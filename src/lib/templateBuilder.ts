@@ -195,6 +195,11 @@ export function replaceSelection(
   return 1;
 }
 
+/** Turns every <<name>> back into the text it replaced (or the bare name when unknown). */
+export function removeField(s: TemplateSession, name: string, original?: string) {
+  return replaceAll(s, `<<${name}>>`, original ?? name);
+}
+
 /** Validates a field label. Returns cleaned name or null. */
 export function cleanFieldName(raw: string): string | null {
   const name = raw.replace(/\s+/g, " ").trim();

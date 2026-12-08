@@ -2,13 +2,13 @@ import { useEffect, useRef, useState, Fragment , type ReactNode } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Download, ArrowLeft, Tag, Undo2, HelpCircle, RefreshCw, MousePointer2 } from "lucide-react";
+import { Download, ArrowLeft, Tag, Undo2, HelpCircle, RefreshCw, MousePointer2, X } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ExampleTable } from "@/components/ExcelFormatGuide";
 import { toast } from "sonner";
 import { TourHint } from "@/components/TourHint";
 import {
-  openTemplateSession, listParagraphs, replaceSelection, findOccurrences,
+  openTemplateSession, listParagraphs, replaceSelection, findOccurrences, removeField,
   cleanFieldName, buildFile, TemplateSession, BuilderParagraph, UnsafeDocumentError, edgesWithDrawings,
 } from "@/lib/templateBuilder";
 import { WordPageEdge } from "@/components/WordPageEdges";
@@ -110,6 +110,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
   const [fields, setFields] = useState<string[]>([]);
   const [tipIndex, setTipIndex] = useState(0);
   const history = useRef<ArrayBuffer[]>([]);
+  const originals = useRef(new Map<string, string>());
   const fileRef = useRef<File>();
   const paperRef = useRef<HTMLDivElement>(null);
 
@@ -131,6 +132,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
     if (open && file && fileRef.current !== file) {
       fileRef.current = file;
       history.current = [];
+      originals.current = new Map();
       setPending(undefined);
       load(file);
     }
@@ -181,11 +183,21 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
     if (!clean) { toast.error(t.bad); return; }
     snapshot();
     const tag = `<<${clean}>>`;
+    if (!originals.current.has(clean)) originals.current.set(clean, pending.text);
     replaceSelection(session, pending, tag, all);
     setParas(listParagraphs(session));
     setFields((f) => (f.includes(clean) ? f : [...f, clean]));
     setPending(undefined);
     window.getSelection()?.removeAllRanges();
+  };
+
+  const deleteField = (f: string) => {
+    if (!session) return;
+    snapshot();
+    removeField(session, f, originals.current.get(f));
+    originals.current.delete(f);
+    setParas(listParagraphs(session));
+    setFields((list) => list.filter((x) => x !== f));
   };
 
   const undo = async () => {
@@ -374,7 +386,12 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
               <div className="space-y-1">
                 {fields.length === 0 && <p className="text-sm text-muted-foreground">{t.none}</p>}
                 {fields.map((f) => (
-                  <div key={f} className="rounded border bg-accent px-2 py-1 text-sm text-primary">&lt;&lt;{f}&gt;&gt;</div>
+                  <div key={f} className="flex items-center gap-1 rounded border bg-accent px-2 py-1 text-sm text-primary">
+                    <span className="flex-1 break-all">&lt;&lt;{f}&gt;&gt;</span>
+                    <button type="button" onClick={() => deleteField(f)} aria-label={language === "he" ? `מחק את השדה ${f}` : `Delete field ${f}`} title={language === "he" ? "מחק שדה והחזר את הטקסט המקורי" : "Delete field and restore the original text"} className="rounded p-0.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 ))}
               </div>
             </div>

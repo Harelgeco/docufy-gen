@@ -2,7 +2,7 @@ import { test } from "node:test";
 import { strictEqual, deepStrictEqual } from "node:assert";
 import { DOMParser } from "@xmldom/xmldom";
 import PizZip from "pizzip";
-import { findOccurrences, listParagraphs, replaceSelection, type TemplateSession } from "./templateBuilder";
+import { findOccurrences, removeField, listParagraphs, replaceSelection, type TemplateSession } from "./templateBuilder";
 
 Object.assign(globalThis, { DOMParser });
 
@@ -31,4 +31,10 @@ test("explicit all-occurrences save still replaces repeated meaningful values", 
   const s = session("רון / רון");
   strictEqual(replaceSelection(s, { part: "word/document.xml", index: 0, start: 0, end: 3, text: "רון" }, "<<שם>>", true), 2);
   strictEqual(listParagraphs(s)[0]?.text, "<<שם>> / <<שם>>");
+});
+test("removing a field restores the original text everywhere it was marked", () => {
+  const s = session("רון / רון");
+  replaceSelection(s, { part: "word/document.xml", index: 0, start: 0, end: 3, text: "רון" }, "<<שם>>", true);
+  strictEqual(removeField(s, "שם", "רון"), 2);
+  strictEqual(listParagraphs(s)[0]?.text, "רון / רון");
 });
