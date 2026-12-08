@@ -13,7 +13,7 @@ export function createSampleDocx(marked = false): File {
   const v = (sample: string, field: string) => (marked ? `<<${field}>>` : sample);
   const body = [
     para(v("08/11/2026", "תאריך"), {}),
-    para(`לכבוד: ${v("ישראל ישראלי", "שם מלא")}`, { bold: true }),
+    para(`לכבוד: ${v("ישראל ישראלי", "שם מלא")} — מנהל פרויקטים בחברת אופק נדל״ן בע״מ`, { bold: true, size: 32 }),
     para("אישור השתתפות בקורס", { bold: true, size: 32, center: true }),
     para(`הרינו לאשר כי ${v("ישראל ישראלי", "שם מלא")}, תעודת זהות ${v("123456789", "תעודת זהות")}, השתתף בקורס ניהול פרויקטים והשלים אותו בהצלחה.`),
     para(`הקורס התקיים בעיר תל אביב והסתיים בציון ${v("95", "ציון")}.`),

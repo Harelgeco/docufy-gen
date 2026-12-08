@@ -322,7 +322,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
                     data-pid={p.id}
                                         dir="auto"
                     className={`mb-2 leading-relaxed selection:bg-ring/30 ${p.bold ? "font-semibold" : ""} ${p.location !== "body" ? "text-sm text-muted-foreground" : ""}`}
-                    style={{ textAlign: p.align }}
+                    style={{ textAlign: p.align, ...(p.size && p.location === "body" ? { fontSize: `${Math.round(Math.min(26, Math.max(16, (p.size * 2) / 3)))}px` } : {}) }}
                   >
                     {renderPara(p)}
                   </p>

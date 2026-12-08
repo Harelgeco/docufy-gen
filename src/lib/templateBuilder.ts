@@ -24,6 +24,8 @@ export interface BuilderParagraph {
   text: string;
   align: "right" | "left" | "center" | "justify" | "start";
   bold: boolean;
+  /** Largest run size in the paragraph, in Word half-points (24 = 12pt). */
+  size?: number;
   location: "body" | "header" | "footer" | "note";
 }
 
@@ -113,7 +115,10 @@ export function listParagraphs(s: TemplateSession): BuilderParagraph[] {
       const align =
         jc === "center" ? "center" : jc === "both" ? "justify" : jc === "right" ? "right" : jc === "left" ? "left" : "start";
       const bold = p.getElementsByTagNameNS(W_NS, "b").length > 0;
-      out.push({ id: `${part}#${index}`, part, index, text, align, bold, location: locationOf(part) });
+      const sizes = [...p.getElementsByTagNameNS(W_NS, "sz")]
+        .map((e) => Number(e.getAttributeNS(W_NS, "val")))
+        .filter((n) => Number.isFinite(n) && n > 0);
+      out.push({ id: `${part}#${index}`, part, index, text, align, bold, size: sizes.length ? Math.max(...sizes) : undefined, location: locationOf(part) });
     });
   }
   return out;
