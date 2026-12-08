@@ -82,7 +82,7 @@ export function TourHint({ title, children, onClose, floating, className, target
         <Lightbulb className="h-4 w-4" />
       </span>
       <div className="flex-1 space-y-2">
-        <p className="font-semibold text-sm leading-snug">{title}</p>
+        <p className="whitespace-pre-line font-semibold text-sm leading-snug">{title}</p>
         {children && <div className="text-sm text-muted-foreground">{children}</div>}
       </div>
        <Button type="button" variant="ghost" size="icon" aria-label="סגור הדרכה" onClick={onClose} className="h-6 w-6 shrink-0 text-muted-foreground">

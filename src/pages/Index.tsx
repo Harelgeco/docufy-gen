@@ -289,7 +289,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
         </div>
 
         {tourStep === "word" && (
-          <TourHint target='[data-tour="word-upload"]' title="העלו מסמך Word מוכן משלכם — או התנסו במסמך לדוגמה, וערכו אותו בעצמכם!" onClose={endTour}>
+          <TourHint target='[data-tour="word-upload"]' title={'העלו מסמך Word מוכן משלכם\nאו התנסו במסמך לדוגמה, וערכו אותו בעצמכם!'} onClose={endTour}>
             <Button size="sm" variant="secondary" className="mt-1" onClick={() => { setWordFile(createSampleDocx()); setBuilderOpen(true); }}>טען מסמך לדוגמה</Button>
           </TourHint>
         )}
