@@ -28,6 +28,7 @@ export const translations = {
     uploadWord: "העלו את מסמך ה-Word שתרצו למלא אוטומטית",
     uploadWordDesc: "כל מסמך Word רגיל — נסמן יחד את הפרטים שמשתנים",
     chooseFile: "בחר קובץ",
+    removeFile: "הסר קובץ",
     fileSelected: "קובץ נבחר:",
     
     // Column Selector
@@ -106,6 +107,7 @@ export const translations = {
     uploadWord: "Upload the Word document you want filled automatically",
     uploadWordDesc: "Any regular Word document — we'll mark the details that change together",
     chooseFile: "Choose File",
+    removeFile: "Remove file",
     fileSelected: "File selected:",
     
     // Column Selector

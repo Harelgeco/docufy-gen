@@ -10,3 +10,4 @@
 - [x] Generate header-only personalized Excel, explain before download, and show download only with fields.
 - [x] Add the personalized Excel tip and equalize upload boxes.
 - [x] Verify download, re-upload with more than five records, and upload-box alignment.
+- [x] Add a remove-file (X) control to the Word and Excel upload boxes; verify it clears the file and returns the guide to the first step.

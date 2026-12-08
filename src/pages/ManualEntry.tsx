@@ -20,7 +20,7 @@ import type { IssueDraft } from "@/lib/issueRecovery";
 import { Button } from "@/components/ui/button";
 import { Link, useSearchParams } from "react-router-dom";
 import { TourHint } from "@/components/TourHint";
-import { FileText, Upload, Wand2 } from "lucide-react";
+import { FileText, Upload, Wand2, X } from "lucide-react";
 
 const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   const [wordFile, setWordFile] = useSharedWordFile();
@@ -130,6 +130,14 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
     setImages([]);
   };
 
+  const removeWordFile = () => {
+    setWordFile(undefined);
+    setPlaceholders([]);
+    setFieldValues({});
+    setHasImagePlaceholder(false);
+    setBuilderOpen(false);
+  };
+
   const isFormValid =
     images.length > 0 || placeholders.some((p) => fieldValues[p]?.trim() !== "");
 
@@ -147,6 +155,16 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
                 <Upload className="h-4 w-4" />
                 <input type="file" accept=".docx,.doc" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) setWordFile(f); e.target.value = ""; }} />
               </label>
+              <button
+                type="button"
+                onClick={removeWordFile}
+                title={language === "he" ? "הסר קובץ" : "Remove file"}
+                aria-label={language === "he" ? "הסר קובץ" : "Remove file"}
+                data-tour-keep=""
+                className="shrink-0 rounded p-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
               {!isMobile && (
                 <Button size="sm" variant="outline" className="h-8 shrink-0" onClick={() => setBuilderOpen(true)}>
                   <Wand2 className="h-3.5 w-3.5" />

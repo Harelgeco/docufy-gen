@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Upload, Wand2 } from "lucide-react";
+import { Upload, Wand2, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { translations, Language } from "@/lib/translations";
 
@@ -13,6 +13,9 @@ interface FileUploaderProps {
   /** Shown under the file name when the file can be edited in place. */
   onEditFile?: () => void;
   editLabel?: string;
+  /** When given, a small "remove" button clears the selected file. */
+  onRemoveFile?: () => void;
+  removeLabel?: string;
   className?: string;
   tourTarget?: string;
 }
@@ -26,6 +29,8 @@ export const FileUploader = ({
   language,
   onEditFile,
   editLabel,
+  onRemoveFile,
+  removeLabel,
   className = "",
   tourTarget,
 }: FileUploaderProps) => {
@@ -82,15 +87,34 @@ export const FileUploader = ({
               : description}
           </p>
         </div>
-        <label className="cursor-pointer max-w-full">
+        <label className="cursor-pointer block w-full max-w-[360px]">
           <input
             type="file"
             accept={accept}
             onChange={handleFileInput}
             className="hidden"
           />
-          <div className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium break-all text-center">
-            {selectedFile ? selectedFile.name : t.chooseFile}
+          <div className="flex items-center gap-2 px-8 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium">
+            <span className="min-w-0 flex-1 text-center truncate" title={selectedFile?.name}>
+              {selectedFile ? selectedFile.name : t.chooseFile}
+            </span>
+            {selectedFile && onRemoveFile && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  // Keep the label from opening the file picker when clearing the file.
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onRemoveFile();
+                }}
+                title={removeLabel}
+                aria-label={removeLabel}
+                data-tour-keep=""
+                className="shrink-0 rounded-full p-1 text-primary-foreground/85 transition-colors hover:bg-white/25 hover:text-primary-foreground"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
         </label>
         {selectedFile && onEditFile && (

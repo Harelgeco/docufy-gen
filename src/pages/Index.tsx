@@ -263,6 +263,23 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
     }
   };
 
+  const removeWordFile = () => {
+    setWordFile(undefined);
+    setValidatedWordFile(undefined);
+    setWordPlaceholders([]);
+    setBuilderOpen(false);
+  };
+
+  const removeExcelFile = () => {
+    setExcelFile(undefined);
+    setValidatedExcelFile(undefined);
+    setExcelData([]);
+    setExcelHeaders([]);
+    setNames([]);
+    setSelectedNames([]);
+    lastScrolledFiles.current = undefined;
+  };
+
   const handleNameSelection = (name: string, checked: boolean) => {
     if (checked) {
       setSelectedNames([...selectedNames, name]);
@@ -312,6 +329,8 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
             onFileSelect={setExcelFile}
             selectedFile={excelFile}
             language={language}
+            onRemoveFile={excelFile ? removeExcelFile : undefined}
+            removeLabel={t.removeFile}
             />
             <p className="text-center text-sm text-muted-foreground">
               {t.noExcelHint}{" "}
@@ -329,6 +348,8 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
               onFileSelect={setWordFile}
               selectedFile={wordFile}
               language={language}
+              onRemoveFile={wordFile ? removeWordFile : undefined}
+              removeLabel={t.removeFile}
               onEditFile={wordFile ? () => setBuilderOpen(true) : undefined}
               editLabel={
                 language === "he"
