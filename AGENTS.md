@@ -14,3 +14,4 @@
 - Every on-screen/PDF Word render goes through `renderWordDocument` in src/lib/docxRenderPrep.ts (LTR container, mc:Fallback pictures pinned via `pinHeaderDrawings`), because inheriting the app's RTL pushed floating header pictures off the page; the Word download is never altered by render prep.
 - The field editor shows headers/footers that contain drawings as the real rendered strip (`WordPageEdge`) and never lists text inside header/footer text boxes for marking, so those designed boxes stay untouched.
 - Deleting a field in the editor restores the text it replaced (remembered per session; bare name when unknown) via `removeField`, so users can undo a mark without undoing everything after it.
+- Pages that must not reach visitors yet render NotFound unless `isPreviewHost` (src/lib/previewHost.ts, tested) says the address is a preview, so publishing other work never exposes them.

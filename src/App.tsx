@@ -11,6 +11,7 @@ import LegalPage from "./pages/LegalPage";
 import { SiteFooter } from "@/components/SiteFooter";
 import { lazy, Suspense } from "react";
 const Admin = lazy(() => import("./pages/Admin"));
+const Pricing = lazy(() => import("./pages/Pricing"));
 
 const queryClient = new QueryClient();
 
@@ -27,10 +28,11 @@ const App = () => (
           <Route path="/privacy" element={<LegalPage kind="privacy" />} />
           <Route path="/terms" element={<LegalPage kind="terms" />} />
           <Route path="/admin" element={<Suspense fallback={null}><Admin /></Suspense>} />
+          <Route path="/pricing" element={<Suspense fallback={null}><Pricing /></Suspense>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
-        <SiteFooter hideOn={["/"]} />
+        <SiteFooter hideOn={["/", "/pricing"]} />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
