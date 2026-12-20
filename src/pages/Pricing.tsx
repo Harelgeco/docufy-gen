@@ -46,10 +46,6 @@ const Price = ({ price, terms }: { price: string; terms: string }) => (
 
 const cardClass = "flex min-w-0 flex-col rounded-xl border border-border bg-card p-6";
 
-const Val = ({ children }: { children: string }) => (
-  <mark className="rounded bg-accent px-1 font-semibold text-foreground">{children}</mark>
-);
-
 const Pricing = () => {
   const [billing, setBilling] = useState<Billing>("monthly");
   const [choice, setChoice] = useState<Choice | null>(null);
@@ -97,43 +93,6 @@ const Pricing = () => {
           בחרו איך לשלם על המסמכים שלכם
         </h1>
 
-        <section aria-label="דוגמה למה שמקבלים" className="mt-8 rounded-xl border border-border bg-card p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-bold">משורה אחת באקסל לאישור זכויות מוכן</h2>
-            <p className="rounded-full bg-secondary px-3 py-0.5 text-xs font-medium text-foreground">נתוני דוגמה</p>
-          </div>
-          <div className="mt-5 grid gap-5 md:grid-cols-2 md:items-stretch">
-            <section aria-labelledby="excel-example-title" className="min-w-0 rounded-lg border border-border bg-background p-4">
-              <h3 id="excel-example-title" className="mb-3 text-base font-bold">שורה אחת באקסל</h3>
-              <dl className="grid grid-cols-2 overflow-hidden rounded-md border border-border text-right sm:grid-cols-3">
-                {[
-                  ["שם מלא", "דנה לוי"],
-                  ["ת.ז.", "034512876"],
-                  ["פרויקט", "נוף הים"],
-                  ["יחידה", "14"],
-                  ["קומה", "4"],
-                  ["גוש", "6612"],
-                ].map(([label, value]) => (
-                  <div key={label} className="min-w-0 border-b border-l border-border p-3 last:border-b-0 sm:[&:nth-last-child(-n+2)]:border-b-0">
-                    <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-                    <dd className="mt-1 break-words text-sm sm:text-base"><Val>{value}</Val></dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-            <figure className="min-w-0 rounded-lg border border-border bg-background p-5 text-base leading-8 sm:p-6 sm:text-lg sm:leading-9">
-              <figcaption className="mb-3 text-base font-bold">אישור הזכויות שהופק ממנה</figcaption>
-              <p className="font-bold underline underline-offset-4">
-                הנדון: אישור זכויות ליחידה מספר <Val>14</Val> בפרויקט "<Val>נוף הים</Val>", גוש <Val>6612</Val>
-              </p>
-              <p className="mt-3">
-                ה"ה <Val>דנה לוי</Val>, ת.ז. <Val>034512876</Val>, רשום/ה בספרי החברה כבעל/ת זכאות לרישום זכויותיו/ה בדירה מס'{" "}
-                <Val>14</Val> בקומה <Val>4</Val>.
-              </p>
-            </figure>
-          </div>
-        </section>
-
         <section aria-label="מסלולים" className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
           <article className={cardClass}>
             <h2 className="text-xl font-bold">חינם</h2>
@@ -162,11 +121,14 @@ const Pricing = () => {
 
           <article className={cardClass}>
             <h2 className="text-xl font-bold">Pro</h2>
-            <fieldset className="mt-3">
+            <fieldset className="mt-3 max-w-[260px]">
               <legend className="sr-only">תקופת חיוב</legend>
-              <div className="inline-flex rounded-lg border border-border bg-muted p-1">
+              <div className="mb-1 grid grid-cols-2 text-center">
+                <span className="col-start-2 text-xs font-medium leading-4 text-foreground">חודשיים מתנה במנוי שנתי</span>
+              </div>
+              <div className="flex rounded-lg border border-border bg-muted p-1">
                 {(["monthly", "yearly"] as Billing[]).map((b) => (
-                  <label key={b} className="cursor-pointer">
+                  <label key={b} className="flex-1 cursor-pointer text-center">
                     <input
                       type="radio"
                       name="billing"
