@@ -13,7 +13,7 @@ interface Choice { name: string; amount: string; renewal: string }
 
 const PRO: Record<Billing, { price: string; terms: string; name: string }> = {
   monthly: { price: "79 ₪", terms: "לחודש, מתחדש מדי חודש", name: "Pro חודשי" },
-  yearly: { price: "790 ₪", terms: "בחיוב אחד, מתחדש מדי שנה", name: "Pro שנתי" },
+  yearly: { price: "790 ₪ לשנה", terms: "חיוב אחד עכשיו, מתחדש מדי שנה", name: "Pro שנתי" },
 };
 
 const nextRenewal = (billing: Billing) => {
@@ -39,7 +39,7 @@ const Features = ({ items }: { items: string[] }) => (
 
 const Price = ({ price, terms }: { price: string; terms: string }) => (
   <p className="mt-3">
-    <span className="block text-4xl font-extrabold tracking-tight">{price}</span>
+    <span className="block whitespace-nowrap text-4xl font-extrabold tracking-tight">{price}</span>
     <span className="mt-1 block text-base font-medium text-foreground">{terms}</span>
   </p>
 );
@@ -97,31 +97,48 @@ const Pricing = () => {
           בחרו איך לשלם על המסמכים שלכם
         </h1>
 
-        <section aria-label="דוגמה למה שמקבלים" className="mt-8 grid items-center gap-5 md:grid-cols-[3fr_2fr]">
-          <figure className="min-w-0 rounded-lg border border-border bg-card p-5 text-sm leading-7 sm:text-base sm:leading-8">
-            <figcaption className="mb-3 inline-block rounded-full bg-secondary px-3 py-0.5 text-xs font-medium text-foreground">
-              נתוני דוגמה
-            </figcaption>
-            <p className="font-bold underline underline-offset-4">
-              הנדון: אישור זכויות ליחידה מספר <Val>14</Val> בפרויקט "<Val>נוף הים</Val>", גוש <Val>6612</Val>
-            </p>
-            <p className="mt-2">
-              ה"ה <Val>דנה לוי</Val>, ת.ז. <Val>034512876</Val>, רשום/ה בספרי החברה כבעל/ת זכאות לרישום זכויותיו/ה בדירה מס'{" "}
-              <Val>14</Val> בקומה <Val>4</Val>.
-            </p>
-          </figure>
-          <p className="text-2xl font-bold leading-snug">
-            30 שורות באקסל,
-            <br />
-            30 אישורי זכויות
-          </p>
+        <section aria-label="דוגמה למה שמקבלים" className="mt-8 rounded-xl border border-border bg-card p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-bold">משורה אחת באקסל לאישור זכויות מוכן</h2>
+            <p className="rounded-full bg-secondary px-3 py-0.5 text-xs font-medium text-foreground">נתוני דוגמה</p>
+          </div>
+          <div className="mt-5 grid gap-5 md:grid-cols-2 md:items-stretch">
+            <section aria-labelledby="excel-example-title" className="min-w-0 rounded-lg border border-border bg-background p-4">
+              <h3 id="excel-example-title" className="mb-3 text-base font-bold">שורה אחת באקסל</h3>
+              <dl className="grid grid-cols-2 overflow-hidden rounded-md border border-border text-right sm:grid-cols-3">
+                {[
+                  ["שם מלא", "דנה לוי"],
+                  ["ת.ז.", "034512876"],
+                  ["פרויקט", "נוף הים"],
+                  ["יחידה", "14"],
+                  ["קומה", "4"],
+                  ["גוש", "6612"],
+                ].map(([label, value]) => (
+                  <div key={label} className="min-w-0 border-b border-l border-border p-3 last:border-b-0 sm:[&:nth-last-child(-n+2)]:border-b-0">
+                    <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+                    <dd className="mt-1 break-words text-sm sm:text-base"><Val>{value}</Val></dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+            <figure className="min-w-0 rounded-lg border border-border bg-background p-5 text-base leading-8 sm:p-6 sm:text-lg sm:leading-9">
+              <figcaption className="mb-3 text-base font-bold">אישור הזכויות שהופק ממנה</figcaption>
+              <p className="font-bold underline underline-offset-4">
+                הנדון: אישור זכויות ליחידה מספר <Val>14</Val> בפרויקט "<Val>נוף הים</Val>", גוש <Val>6612</Val>
+              </p>
+              <p className="mt-3">
+                ה"ה <Val>דנה לוי</Val>, ת.ז. <Val>034512876</Val>, רשום/ה בספרי החברה כבעל/ת זכאות לרישום זכויותיו/ה בדירה מס'{" "}
+                <Val>14</Val> בקומה <Val>4</Val>.
+              </p>
+            </figure>
+          </div>
         </section>
 
         <section aria-label="מסלולים" className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
           <article className={cardClass}>
             <h2 className="text-xl font-bold">חינם</h2>
             <Price price="0 ₪" terms="3 מסמכים בחודש" />
-            <Features items={["הורדה כ-PDF או כ-Word", "מילוי מאקסל או הזנה ידנית"]} />
+            <p className="mb-8 mt-5 text-base leading-7 text-muted-foreground">כדי לנסות על מסמך משלכם</p>
             <Button asChild variant="outline" className="mt-auto h-12 w-full text-base">
               <Link to="/excel?tour=1">התחילו בחינם</Link>
             </Button>
@@ -130,7 +147,8 @@ const Pricing = () => {
           <article className={cardClass}>
             <h2 className="text-xl font-bold">כרטיסיית 50 מסמכים</h2>
             <Price price="39 ₪" terms="בתשלום חד-פעמי" />
-            <Features items={["ללא תוקף", "ללא חידוש אוטומטי", "הורדה כ-PDF או כ-Word"]} />
+            <p className="mt-5 text-base leading-7 text-muted-foreground">לפרויקט חד-פעמי עם כמה מסמכים</p>
+            <Features items={["ללא תוקף", "ללא חידוש אוטומטי"]} />
             <Button
               variant="outline"
               className="mt-auto h-12 w-full text-base"
@@ -166,13 +184,14 @@ const Pricing = () => {
             <div aria-live="polite">
               <Price price={pro.price} terms={pro.terms} />
             </div>
-            <Features items={["הפקת מסמכים ללא הגבלה חודשית", "הורדה כ-PDF או כ-Word", "מילוי מאקסל או הזנה ידנית"]} />
+            <p className="mt-5 text-base leading-7 text-muted-foreground">למשרדים שמפיקים מסמכים באופן קבוע</p>
+            <Features items={["הפקת מסמכים ללא הגבלה חודשית"]} />
             <Button
               className="mt-auto h-12 w-full text-base"
               onClick={() =>
                 open({
                   name: pro.name,
-                  amount: pro.price,
+                  amount: billing === "monthly" ? "79 ₪" : "790 ₪",
                   renewal:
                     billing === "monthly"
                       ? `מתחדש מדי חודש ב-79 ₪. החידוש הבא: ${nextRenewal(billing)}.`
@@ -185,7 +204,10 @@ const Pricing = () => {
           </article>
         </section>
 
-        <p className="mt-6 text-sm text-muted-foreground">כל הפעולות במסך הזה הן להמחשה בלבד. לא מתבצע חיוב.</p>
+        <p className="mt-6 text-center text-base font-medium">
+          בכל המסלולים: מילוי מאקסל או בהזנה ידנית, והורדה ב-Word או ב-PDF
+        </p>
+        <p className="mt-3 text-sm text-muted-foreground">כל הפעולות במסך הזה הן להמחשה בלבד. לא מתבצע חיוב.</p>
       </main>
 
       <Dialog open={!!choice} onOpenChange={(o) => !o && close()}>
