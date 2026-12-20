@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Highlight manual-entry fields in aqua and show empty field labels only in the screen preview; verify typing and clearing.
+
 - [x] Add dimmed walkthrough spotlights and arrows; verify upload, field marking, and Excel guidance.
 
 - [x] Preserve guest preparation and download intent across signup redirects and new-tab email verification.

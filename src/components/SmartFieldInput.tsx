@@ -19,6 +19,7 @@ interface SmartFieldInputProps {
   value: string;
   onChange: (value: string) => void;
   language: Language;
+  className?: string;
   images?: UploadedImage[];
   onImagesChange?: (images: UploadedImage[]) => void;
 }
@@ -93,6 +94,7 @@ export const SmartFieldInput = ({
   value,
   onChange,
   language,
+  className,
   images,
   onImagesChange,
 }: SmartFieldInputProps) => {
@@ -109,10 +111,13 @@ export const SmartFieldInput = ({
         <Popover>
           <PopoverTrigger asChild>
             <Button
+              id={fieldName}
+              aria-label={fieldName}
               variant="outline"
               className={cn(
                 "w-full justify-start text-left font-normal",
-                !value && "text-muted-foreground"
+                !value && "text-muted-foreground",
+                className
               )}
             >
               <CalendarIcon className="mr-2 h-4 w-4" />
@@ -144,11 +149,12 @@ export const SmartFieldInput = ({
     case "textarea":
       return (
         <Textarea
+          id={fieldName}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={`${language === "he" ? "הכנס" : "Enter"} ${fieldName}`}
           dir="auto"
-          className="min-h-[120px] resize-y"
+          className={cn("min-h-[120px] resize-y", className)}
         />
       );
 
@@ -164,6 +170,8 @@ export const SmartFieldInput = ({
     default:
       return (
         <Input
+          id={fieldName}
+          className={className}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={`${language === "he" ? "הכנס" : "Enter"} ${fieldName}`}

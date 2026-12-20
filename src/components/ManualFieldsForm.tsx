@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Eraser, Calendar, Image } from "lucide-react";
+import { Eraser, Calendar, Image, Check } from "lucide-react";
 import { translations, Language } from "@/lib/translations";
 import { SmartFieldInput, isAutoFilledField, getFieldType } from "./SmartFieldInput";
 import { ImageUploader, UploadedImage } from "./ImageUploader";
@@ -57,9 +57,9 @@ export const ManualFieldsForm = ({
 
       {/* Auto-filled fields notice */}
       {placeholders.some(isAutoFilledField) && (
-        <div className="mb-4 p-3 bg-muted rounded-lg flex items-center gap-2">
-          <Calendar className="w-4 h-4 text-primary" />
-          <span className="text-sm text-muted-foreground">
+        <div className="mb-4 p-3 bg-accent rounded-lg border border-ring/40 flex items-center gap-2">
+          <Calendar className="w-5 h-5 shrink-0 text-success" />
+          <span className="text-sm font-medium text-foreground">
             {language === "he"
               ? "תאריך נוכחי יתמלא אוטומטית"
               : "Current date will be filled automatically"}
@@ -70,15 +70,23 @@ export const ManualFieldsForm = ({
       <div className="space-y-5 max-h-[60vh] overflow-y-auto pr-2">
         {/* Regular fields */}
         {regularFields.map((placeholder) => (
-          <div key={placeholder} className="space-y-2">
-            <Label htmlFor={placeholder} className="text-sm font-medium">
-              {placeholder}
-            </Label>
+          <div key={placeholder} className="space-y-3 rounded-xl border border-ring/40 bg-accent/50 p-3 transition-colors focus-within:border-ring focus-within:bg-accent">
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor={placeholder} className="inline-flex rounded-md bg-ring/20 px-2 py-1 text-sm font-semibold text-foreground">
+                <bdi>{`<<${placeholder}>>`}</bdi>
+              </Label>
+              {fieldValues[placeholder]?.trim() && (
+                <span role="status" aria-label={language === "he" ? `${placeholder} מולא` : `${placeholder} filled`} className="rounded-full bg-success/15 p-1 text-success">
+                  <Check aria-hidden="true" className="h-4 w-4" />
+                </span>
+              )}
+            </div>
             <SmartFieldInput
               fieldName={placeholder}
               value={fieldValues[placeholder] || ""}
               onChange={(value) => onFieldChange(placeholder, value)}
               language={language}
+              className="border-ring/50 bg-card focus-visible:ring-ring"
             />
           </div>
         ))}
@@ -86,8 +94,8 @@ export const ManualFieldsForm = ({
         {/* Image fields from placeholders */}
         {imageFields.map((placeholder) => (
           <div key={placeholder} className="space-y-2 pt-4 border-t">
-            <Label htmlFor={placeholder} className="text-sm font-medium">
-              {placeholder}
+            <Label htmlFor={placeholder} className="inline-flex rounded-md bg-ring/20 px-2 py-1 text-sm font-semibold text-foreground">
+              <bdi>{`<<${placeholder}>>`}</bdi>
             </Label>
             <SmartFieldInput
               fieldName={placeholder}

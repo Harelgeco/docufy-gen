@@ -77,6 +77,15 @@ export const ManualDocumentPreview = ({
         const data = await wordFile.arrayBuffer();
         const zip = new PizZip(data);
 
+        // Screen-only tokens: empty fields stay visible here, never in exports.
+        const emptyFields: string[] = [];
+        const emptyFieldToken = (name: string) => {
+          const normalized = normalizeKey(name);
+          let index = emptyFields.indexOf(normalized);
+          if (index === -1) index = emptyFields.push(normalized) - 1;
+          return `\uE000${index}\uE001`;
+        };
+
         const imageModule = new ImageModule({
           centered: false,
           fileType: "docx" as const,
@@ -86,6 +95,7 @@ export const ManualDocumentPreview = ({
 
         const doc = new Docxtemplater(zip, {
           ...fillOptions(),
+          nullGetter: (part: { value: string }) => part.value.startsWith("%") ? "" : emptyFieldToken(part.value),
           modules: /\{%[^}]+\}/.test(Object.keys(zip.files).filter((n) => /^word\/.*\.xml$/.test(n)).map((n) => (zip.file(n)?.asText() || "").replace(/<[^>]+>/g, "")).join("")) ? [imageModule] : [],
         });
 
@@ -100,7 +110,7 @@ export const ManualDocumentPreview = ({
               language === "he" ? "he-IL" : "en-US"
             );
           } else {
-            templateData[normalizedKey] = value || "";
+            templateData[normalizedKey] = value?.trim() ? value : emptyFieldToken(normalizedKey);
           }
         });
 
@@ -157,6 +167,30 @@ export const ManualDocumentPreview = ({
           renderFootnotes: true,
           renderEndnotes: true,
         });
+
+        // Use text nodes, not HTML, so field names cannot inject markup.
+        const walker = document.createTreeWalker(containerRef.current, NodeFilter.SHOW_TEXT);
+        const nodes: Text[] = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+        for (const node of nodes) {
+          const text = node.textContent || "";
+          const matches = [...text.matchAll(/\uE000(\d+)\uE001/g)];
+          if (!matches.length) continue;
+          const fragment = document.createDocumentFragment();
+          let offset = 0;
+          for (const match of matches) {
+            fragment.append(document.createTextNode(text.slice(offset, match.index)));
+            const badge = document.createElement("span");
+            badge.textContent = `<<${emptyFields[Number(match[1])]}>>`;
+            badge.dir = "auto";
+            badge.dataset.previewField = emptyFields[Number(match[1])];
+            badge.className = "rounded bg-accent px-1 font-semibold text-foreground ring-1 ring-ring/60";
+            fragment.append(badge);
+            offset = match.index! + match[0].length;
+          }
+          fragment.append(document.createTextNode(text.slice(offset)));
+          node.replaceWith(fragment);
+        }
       } catch (err) {
         console.error("Error rendering preview:", err);
         setError(
