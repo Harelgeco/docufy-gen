@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add and validate a public-homepage sitemap and factual service structured data without changing product pages.
+
 - [x] Highlight manual-entry fields in aqua and show empty field labels only in the screen preview; verify typing and clearing.
 
 - [x] Add dimmed walkthrough spotlights and arrows; verify upload, field marking, and Excel guidance.
