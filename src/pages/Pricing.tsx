@@ -120,32 +120,33 @@ const Pricing = () => {
           </article>
 
           <article className={cardClass}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xl font-bold">Pro</h2>
-              <div className="rounded-lg bg-ring px-3 py-2 text-center text-foreground" aria-label="כ-17% הנחה במנוי שנתי לעומת תשלום חודשי במשך שנה">
-                <span className="block text-xl font-extrabold leading-none"><bdi dir="ltr">כ-17%</bdi></span>
-                <span className="mt-1 block text-xs font-semibold">הנחה בשנתי</span>
-              </div>
-            </div>
-            <fieldset className="mt-4 max-w-[260px]">
+            <h2 className="text-xl font-bold">Pro</h2>
+            <fieldset className="mt-8 w-full max-w-[260px]">
               <legend className="sr-only">תקופת חיוב</legend>
-              <div className="flex rounded-lg border border-border bg-muted p-1">
+              <div dir="ltr" className="flex rounded-full bg-secondary p-1">
                 {(["monthly", "yearly"] as Billing[]).map((b) => (
-                  <label key={b} className="flex-1 cursor-pointer text-center">
+                  <label key={b} className="relative min-w-0 flex-1 cursor-pointer text-center">
+                    {b === "yearly" && (
+                      <span dir="rtl" className="absolute -top-7 right-0 whitespace-nowrap rounded px-2 py-1 text-[10px] font-medium leading-none bg-success text-success-foreground">
+                        חודשיים מתנה
+                      </span>
+                    )}
                     <input
                       type="radio"
                       name="billing"
+                      aria-label={b === "monthly" ? "חודשי" : "שנתי"}
+                      aria-describedby={b === "yearly" ? "annual-promotion" : undefined}
                       className="peer sr-only"
                       checked={billing === b}
                       onChange={() => setBilling(b)}
                     />
-                    <span className="block rounded-md px-4 py-1.5 text-sm font-medium text-muted-foreground transition-colors peer-checked:bg-card peer-checked:text-foreground peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 motion-reduce:transition-none">
+                    <span className="block rounded-full px-4 py-1 text-sm font-medium text-foreground transition-colors peer-checked:bg-card peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 motion-reduce:transition-none">
                       {b === "monthly" ? "חודשי" : "שנתי"}
                     </span>
                   </label>
                 ))}
               </div>
-              <p className="mt-2 text-xs font-medium leading-5 text-muted-foreground">חודשיים מתנה במנוי שנתי</p>
+              <p id="annual-promotion" className="sr-only">חודשיים מתנה במנוי שנתי</p>
             </fieldset>
             <div aria-live="polite">
               <Price price={pro.price} terms={pro.terms} />
