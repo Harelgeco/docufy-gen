@@ -120,12 +120,15 @@ const Pricing = () => {
           </article>
 
           <article className={cardClass}>
-            <h2 className="text-xl font-bold">Pro</h2>
-            <fieldset className="mt-3 max-w-[260px]">
-              <legend className="sr-only">תקופת חיוב</legend>
-              <div className="mb-1 grid grid-cols-2 text-center">
-                <span className="col-start-2 text-xs font-medium leading-4 text-foreground">חודשיים מתנה במנוי שנתי</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xl font-bold">Pro</h2>
+              <div className="rounded-lg bg-ring px-3 py-2 text-center text-foreground" aria-label="כ-17% הנחה במנוי שנתי לעומת תשלום חודשי במשך שנה">
+                <span className="block text-xl font-extrabold leading-none"><bdi dir="ltr">כ-17%</bdi></span>
+                <span className="mt-1 block text-xs font-semibold">הנחה בשנתי</span>
               </div>
+            </div>
+            <fieldset className="mt-4 max-w-[260px]">
+              <legend className="sr-only">תקופת חיוב</legend>
               <div className="flex rounded-lg border border-border bg-muted p-1">
                 {(["monthly", "yearly"] as Billing[]).map((b) => (
                   <label key={b} className="flex-1 cursor-pointer text-center">
@@ -142,6 +145,7 @@ const Pricing = () => {
                   </label>
                 ))}
               </div>
+              <p className="mt-2 text-xs font-medium leading-5 text-muted-foreground">חודשיים מתנה במנוי שנתי</p>
             </fieldset>
             <div aria-live="polite">
               <Price price={pro.price} terms={pro.terms} />
