@@ -32,9 +32,11 @@ export function WordPageEdge({ file, edge, className }: Props) {
         if (cancelled) return;
         const page = staging.querySelector<HTMLElement>(`section.${CLASS}`);
         const part = page?.querySelector<HTMLElement>(edge);
-        if (!page || !part || !part.querySelector("img, svg") && !part.textContent?.trim()) return setView(undefined);
+        // Floating objects (logos, text boxes, lines) are drawn on the page itself, tagged with their edge.
+        const floats = page ? Array.from(page.querySelectorAll<HTMLElement>(`[data-float-edge="${edge}"]`)) : [];
+        if (!page || !part || !floats.length && !part.querySelector("img, svg") && !part.textContent?.trim()) return setView(undefined);
         const p = page.getBoundingClientRect();
-        const rects = [part, ...Array.from(part.querySelectorAll<HTMLElement>("*"))]
+        const rects = [part, ...Array.from(part.querySelectorAll<HTMLElement>("*")), ...floats.flatMap((f) => Array.from(f.querySelectorAll<HTMLElement>("*")))]
           .map((el) => el.getBoundingClientRect())
           .filter((r) => r.width > 0 || r.height > 0);
         const pad = 8;
@@ -43,6 +45,7 @@ export function WordPageEdge({ file, edge, className }: Props) {
         const node = page.cloneNode(true) as HTMLElement;
         node.querySelectorAll<HTMLElement>("article").forEach((a) => (a.style.visibility = "hidden"));
         node.querySelectorAll<HTMLElement>(edge === "header" ? "footer" : "header").forEach((a) => (a.style.visibility = "hidden"));
+        node.querySelectorAll<HTMLElement>("[data-float-edge]").forEach((f) => { if (f.dataset.floatEdge !== edge) f.style.visibility = "hidden"; });
         node.querySelectorAll<HTMLElement>("img, svg").forEach((i) => { i.style.maxWidth = "none"; i.style.maxHeight = "none"; });
         Object.assign(node.style, { margin: "0", boxShadow: "none", position: "absolute", left: "0", transformOrigin: "0 0" });
         setView({ node, top, height: bottom - top, width: p.width });

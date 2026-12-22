@@ -39,6 +39,7 @@ const T = {
     fields: "שדות שנוצרו",
     none: "עדיין לא נוצרו שדות",
     continue: "המשך להפקת מסמכים",
+    needField: "כדי להמשיך, סמנו בעכבר לפחות פרט אחד במסמך ותנו לו שם.",
     download: "הורד את המסמך עם השדות",
     undo: "בטל אחרון",
     bad: "שם שדה לא תקין (עד 60 תווים, בלי < > { } & \" / \\)",
@@ -58,6 +59,7 @@ const T = {
     fields: "Created fields",
     none: "No fields yet",
     continue: "Continue to generate",
+    needField: "To continue, select at least one detail in the document and name it.",
     download: "Download the marked document",
     undo: "Undo last",
     bad: "Invalid field name (max 60 chars, no < > { } & \" / \\)",
@@ -428,6 +430,7 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
                 <Button variant="ghost" size="sm" className="w-full" onClick={undo} disabled={!history.current.length}><Undo2 className="h-4 w-4" />{t.undo}</Button>
               </div>
               <Button data-tour="continue" size="lg" onClick={finish} disabled={!fields.length}>{t.continue}<ArrowLeft className={`h-4 w-4 ${language === "en" ? "rotate-180" : ""}`} /></Button>
+              {!fields.length && <p className="text-center text-xs text-muted-foreground">{t.needField}</p>}
             </div>
           </aside>
         </div>

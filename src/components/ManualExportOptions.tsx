@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { FileText, Download, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import Docxtemplater from "docxtemplater";
-import { fillOptions } from "@/lib/docxFill";
+import { explainDocumentError, fillOptions } from "@/lib/docxFill";
 import PizZip from "pizzip";
 import { saveAs } from "file-saver";
 import { PDFGenerator } from "@/lib/pdfGenerator";
@@ -25,6 +25,8 @@ interface ManualExportOptionsProps {
   fieldValues: Record<string, string>;
   language: Language;
   images: UploadedImage[];
+  /** Why the buttons are disabled and what to do about it. */
+  hint?: string;
 }
 
 const normalizeKey = (s: string) =>
@@ -100,6 +102,7 @@ export const ManualExportOptions = ({
   fieldValues,
   language,
   images,
+  hint,
 }: ManualExportOptionsProps) => {
   const t = translations[language];
   const [generating, setGenerating] = useState(false);
@@ -165,7 +168,7 @@ export const ManualExportOptions = ({
       });
     } catch (error) {
       console.error("Error generating document:", error);
-      return null;
+      throw error;
     }
   };
 
@@ -184,9 +187,7 @@ export const ManualExportOptions = ({
         throw new Error("Failed to generate document");
       }
     } catch (error) {
-      toast.error(
-        language === "he" ? "שגיאה ביצירת המסמך" : "Error generating document"
-      );
+      toast.error(explainDocumentError(error, language, "word"), { duration: 15000 });
     } finally {
       setGenerating(false);
     }
@@ -215,9 +216,7 @@ export const ManualExportOptions = ({
       );
     } catch (error) {
       console.error("Error generating PDF:", error);
-      toast.error(
-        language === "he" ? "שגיאה ביצירת ה-PDF" : "Error generating PDF"
-      );
+      toast.error(explainDocumentError(error, language, "pdf"), { duration: 15000 });
     } finally {
       setGenerating(false);
     }
@@ -270,6 +269,11 @@ export const ManualExportOptions = ({
         <FileText className="h-4 w-4 shrink-0" />
         {t.issueWord}
       </Button>
+      {(generating || (disabled && hint)) && (
+        <p role="status" dir={language === "he" ? "rtl" : "ltr"} className="mt-4 rounded-md border border-ring/50 bg-accent p-2 text-center text-sm font-medium text-foreground">
+          {generating ? (language === "he" ? "מפיקים את המסמך, רק רגע…" : "Creating your document…") : hint}
+        </p>
+      )}
     {dialog}
       </Card>
   );

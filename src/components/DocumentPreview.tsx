@@ -7,8 +7,9 @@ import {
 } from "@/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
 import Docxtemplater from "docxtemplater";
-import { fillOptions } from "@/lib/docxFill";
 import { renderWordDocument } from "@/lib/docxRenderPrep";
+import { explainDocumentError, fillOptions } from "@/lib/docxFill";
+import { PreviewPager } from "@/components/PreviewPager";
 import PizZip from "pizzip";
 import { translations, Language } from "@/lib/translations";
 
@@ -60,6 +61,7 @@ export const DocumentPreview = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const previewDataRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(true);
+  const [pages, setPages] = useState(0);
 
   const hasPreview = Boolean(templateName && selectedName);
 
@@ -91,7 +93,7 @@ export const DocumentPreview = ({
         });
 
         // Clear container and render with docx-preview to preserve formatting
-        await renderWordDocument(outputBlob, containerRef.current, {
+        const rendered = await renderWordDocument(outputBlob, containerRef.current, {
           className: "docx-wrapper",
           inWrapper: true,
           ignoreWidth: false,
@@ -108,6 +110,7 @@ export const DocumentPreview = ({
           renderEndnotes: true,
           debug: false,
         });
+        setPages(rendered.pages);
 
         // Ensure images are loaded
         const images = Array.from(containerRef.current.querySelectorAll("img")) as HTMLImageElement[];
@@ -142,7 +145,12 @@ export const DocumentPreview = ({
       } catch (error) {
         console.error("Preview render error:", error);
         if (containerRef.current) {
-          containerRef.current.innerHTML = `<p class="text-destructive">Failed to render preview</p>`;
+          const note = document.createElement("p");
+          note.className = "text-destructive";
+          note.dir = language === "he" ? "rtl" : "ltr";
+          note.textContent = explainDocumentError(error, language);
+          containerRef.current.replaceChildren(note);
+          setPages(0);
         }
       }
     };
@@ -181,6 +189,7 @@ export const DocumentPreview = ({
 
         <CollapsibleContent>
           <div className="px-6 pb-6 space-y-4">
+            <PreviewPager container={containerRef} pages={pages} language={language} />
             <div
               ref={containerRef}
               className="border rounded-lg overflow-auto max-h-[600px] bg-white p-4"

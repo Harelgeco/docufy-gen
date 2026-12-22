@@ -6,7 +6,7 @@ import { ManualExportOptions } from "@/components/ManualExportOptions";
 import { Header } from "@/components/Header";
 import { toast } from "sonner";
 import Docxtemplater from "docxtemplater";
-import { fillOptions } from "@/lib/docxFill";
+import { explainDocumentError, fillOptions } from "@/lib/docxFill";
 import PizZip from "pizzip";
 import { translations, Language } from "@/lib/translations";
 import { UploadedImage } from "@/components/ImageUploader";
@@ -20,7 +20,7 @@ import type { IssueDraft } from "@/lib/issueRecovery";
 import { Button } from "@/components/ui/button";
 import { Link, useSearchParams } from "react-router-dom";
 import { TourHint } from "@/components/TourHint";
-import { FileText, Upload, Wand2, X } from "lucide-react";
+import { AlertCircle, FileText, Upload, Wand2, X } from "lucide-react";
 
 const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   const [wordFile, setWordFile] = useSharedWordFile();
@@ -29,6 +29,8 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   const [images, setImages] = useState<UploadedImage[]>(() => (draft?.images ?? []).map((image) => ({ ...image, preview: URL.createObjectURL(image.file) })));
   const [hasImagePlaceholder, setHasImagePlaceholder] = useState(false);
   const [builderOpen, setBuilderOpen] = useState(false);
+  const [wordError, setWordError] = useState<string>();
+  const [checkedFile, setCheckedFile] = useState<File>();
   const isMobile = useIsMobile();
   const [params] = useSearchParams();
   const [mobileTour, setMobileTour] = useState(() => params.get("tour") === "1");
@@ -52,6 +54,7 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   }, [wordFile]);
 
   const parseWordTemplate = async (file: File) => {
+    setWordError(undefined);
     try {
       const data = await file.arrayBuffer();
       const zip = new PizZip(data);
@@ -79,6 +82,7 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
         }
       }
       setHasImagePlaceholder(imgTag);
+      setCheckedFile(file);
       const matches = [...allText.matchAll(/<<([^<>]+)>>/g)].map((m) =>
         m[1].replace(/\s+/g, " ").trim()
       );
@@ -106,11 +110,12 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
       }
     } catch (error) {
       console.error("Error parsing Word template:", error);
-      toast.error(
-        language === "he"
-          ? "שגיאה בקריאת המסמך"
-          : "Failed to read the document"
-      );
+      const message = explainDocumentError(error, language);
+      setPlaceholders([]);
+      setFieldValues({});
+      setWordError(message);
+      setCheckedFile(file);
+      toast.error(message, { duration: 15000 });
     }
   };
 
@@ -135,6 +140,7 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
     setPlaceholders([]);
     setFieldValues({});
     setHasImagePlaceholder(false);
+    setWordError(undefined);
     setBuilderOpen(false);
   };
 
@@ -142,6 +148,12 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
     images.length > 0 || placeholders.some((p) => fieldValues[p]?.trim() !== "");
 
   const allFilled = placeholders.length > 0 && placeholders.every((p) => fieldValues[p]?.trim());
+
+  const noFieldsHint = language === "he"
+    ? isMobile
+      ? "במסמך עדיין אין שדות. סימון השדות נעשה במחשב - פתחו את האתר במחשב, או החליפו למסמך שכבר סומנו בו שדות."
+      : "במסמך עדיין אין שדות למילוי. סמנו את הפרטים שמשתנים בין מסמך למסמך, ואז מלאו אותם כאן."
+    : "The document has no fields to fill in yet. Mark the details that change between documents, then fill them in here.";
 
   const uploadBlock = (
     <div className={wordFile ? "" : "max-w-xl mx-auto mb-12"}>
@@ -245,6 +257,15 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
                   {allFilled ? "לחצו על הפקת PDF או הורדת Word - המסמך ייצא עם הערכים שמילאתם." : "הקלידו שם, תעודת זהות, ציון ותאריך. התצוגה המקדימה למטה תתעדכן בהתאם."}
                 </TourHint>
               )}
+              {checkedFile === wordFile && (wordError || (!placeholders.length && !hasImagePlaceholder)) && (
+                <div role="status" data-testid="next-step" dir={language === "he" ? "rtl" : "ltr"} className={`flex flex-col gap-3 rounded-xl border p-4 text-sm ${wordError ? "border-destructive/40 bg-destructive/5" : "border-ring/50 bg-accent"}`}>
+                  <p className="flex items-start gap-2 font-medium text-foreground">
+                    <AlertCircle aria-hidden className={`mt-0.5 h-4 w-4 shrink-0 ${wordError ? "text-destructive" : "text-primary"}`} />
+                    {wordError ?? noFieldsHint}
+                  </p>
+                  {!wordError && !isMobile && <Button size="sm" onClick={() => setBuilderOpen(true)}>{language === "he" ? "סמן שדות" : "Mark fields"}</Button>}
+                </div>
+              )}
               <div data-tour="manual-fields">
               <ManualFieldsForm
                 placeholders={placeholders}
@@ -264,6 +285,7 @@ const ManualWorkspace = ({ draft }: { draft?: IssueDraft }) => {
                 fieldValues={fieldValues}
                 language={language}
                 images={images}
+                hint={wordError ?? (!placeholders.length && !hasImagePlaceholder ? noFieldsHint : language === "he" ? "כדי להפיק, מלאו לפחות שדה אחד בטופס שמעל." : "To issue, fill in at least one field in the form above.")}
               />
               </div>
             </div>

@@ -7,12 +7,13 @@ import {
 } from "@/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
 import Docxtemplater from "docxtemplater";
-import { fillOptions } from "@/lib/docxFill";
+import { explainDocumentError, fillOptions } from "@/lib/docxFill";
 import PizZip from "pizzip";
 import { translations, Language } from "@/lib/translations";
 import ImageModule from "docxtemplater-image-module-free";
 import { UploadedImage } from "@/components/ImageUploader";
 import { renderWordDocument } from "@/lib/docxRenderPrep";
+import { PreviewPager } from "@/components/PreviewPager";
 
 interface ManualDocumentPreviewProps {
   wordFile: File;
@@ -39,6 +40,7 @@ export const ManualDocumentPreview = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
+  const [pages, setPages] = useState(0);
 
   // Convert base64 data URL to ArrayBuffer for docxtemplater-image-module-free
   const base64DataURLToArrayBuffer = (dataURL: string): ArrayBuffer | false => {
@@ -151,7 +153,7 @@ export const ManualDocumentPreview = ({
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         });
 
-        await renderWordDocument(outputBlob, containerRef.current, {
+        const rendered = await renderWordDocument(outputBlob, containerRef.current, {
           className: "docx-preview",
           inWrapper: true,
           ignoreWidth: false,
@@ -167,6 +169,7 @@ export const ManualDocumentPreview = ({
           renderFootnotes: true,
           renderEndnotes: true,
         });
+        setPages(rendered.pages);
 
         // Use text nodes, not HTML, so field names cannot inject markup.
         const walker = document.createTreeWalker(containerRef.current, NodeFilter.SHOW_TEXT);
@@ -193,11 +196,7 @@ export const ManualDocumentPreview = ({
         }
       } catch (err) {
         console.error("Error rendering preview:", err);
-        setError(
-          language === "he"
-            ? "שגיאה בטעינת התצוגה המקדימה"
-            : "Error loading preview"
-        );
+        setError(explainDocumentError(err, language));
       }
     };
 
@@ -227,13 +226,16 @@ export const ManualDocumentPreview = ({
         <CollapsibleContent>
           <div className="px-6 pb-6">
             {error ? (
-              <div className="text-destructive text-center py-8">{error}</div>
+              <div dir={language === "he" ? "rtl" : "ltr"} className="text-destructive text-center py-8">{error}</div>
             ) : (
+              <>
+              <PreviewPager container={containerRef} pages={pages} language={language} />
               <div
                 ref={containerRef}
                 className="border rounded-lg overflow-auto max-h-[70vh] bg-white"
                 style={{ minHeight: "400px" }}
               />
+              </>
             )}
 
           </div>

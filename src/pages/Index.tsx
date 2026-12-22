@@ -12,7 +12,8 @@ import { Header } from "@/components/Header";
 import * as XLSX from "xlsx";
 import { toast } from "sonner";
 import Docxtemplater from "docxtemplater";
-import { fillOptions } from "@/lib/docxFill";
+import { explainDocumentError, fillOptions, wordFieldNames } from "@/lib/docxFill";
+import { AlertCircle, ArrowDown, CheckCircle2 } from "lucide-react";
 import PizZip from "pizzip";
 import { translations, Language } from "@/lib/translations";
 import { useSharedWordFile } from "@/lib/wordFileStore";
@@ -42,6 +43,10 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   const [excelData, setExcelData] = useState<any[]>(draft?.excelData ?? []);
   const [wordPlaceholders, setWordPlaceholders] = useState<string[]>([]);
   const [selectedNameColumn, setSelectedNameColumn] = useState<string>(draft?.nameColumn ?? "שם מלא רוכש 1");
+  const [wordError, setWordError] = useState<string>();
+  const [excelError, setExcelError] = useState<string>();
+  // The file the field editor handed back: never reopen the editor for it on its own.
+  const fromEditor = useRef<File>();
   const restoredNames = useRef(Boolean(draft));
   const [language, setLanguage] = useState<Language>(() => {
     const saved = localStorage.getItem("preferred-language");
@@ -117,6 +122,10 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
 
   const parseExcelFile = async (file: File) => {
     setValidatedExcelFile(undefined);
+    setExcelError(undefined);
+    const noData = language === "he"
+      ? "לא מצאנו נתונים באקסל. ודאו שבשורה הראשונה יש כותרות (שמות השדות) ומתחתיה לפחות שורה אחת, והעלו שוב."
+      : "No data found in the Excel file. Make sure the first row has headers (the field names) with at least one row below, then upload again.";
     try {
       const data = await file.arrayBuffer();
       const workbook = XLSX.read(data, { type: "array" });
@@ -126,7 +135,9 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as any[];
       
       if (jsonData.length === 0) {
-        toast.error("No data found in Excel file");
+        setExcelData([]);
+        setExcelError(noData);
+        toast.error(noData);
         return;
       }
       
@@ -189,7 +200,9 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
       });
 
       if (!headers.some(Boolean) || !dataRows.some((row) => Object.values(row).some(Boolean))) {
-        toast.error("No data found in Excel file");
+        setExcelData([]);
+        setExcelError(noData);
+        toast.error(noData);
         return;
       }
       
@@ -206,7 +219,12 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
       toast.success(`Loaded ${dataRows.length} rows and ${headers.length} columns`);
     } catch (error) {
       console.error("Error parsing Excel file:", error);
-      toast.error("Failed to parse Excel file");
+      const message = language === "he"
+        ? "לא הצלחנו לקרוא את קובץ האקסל. שמרו אותו כקובץ xlsx והעלו שוב."
+        : "We could not read the Excel file. Save it as .xlsx and upload it again.";
+      setExcelData([]);
+      setExcelError(message);
+      toast.error(message);
     }
   };
 
@@ -234,6 +252,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
   const parseWordTemplate = async (file: File) => {
     setValidatedWordFile(undefined);
     setWordPlaceholders([]);
+    setWordError(undefined);
     try {
       const data = await file.arrayBuffer();
       const zip = new PizZip(data);
@@ -241,25 +260,24 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
         ...fillOptions(),
       });
 
-      // Extract all placeholders from the template
-      const fullText = doc.getFullText();
-      const placeholderRegex = /<<([^>]+)>>/g;
-      const matches = fullText.match(placeholderRegex);
+      // Fields can sit anywhere in the document: body, header, footer or notes.
+      void doc;
+      const fields = wordFieldNames(zip);
       // A readable Word template is valid even without body placeholders
       // (for example, when fields are in a header).
       setValidatedWordFile(file);
       
-      if (matches) {
-        const placeholders = matches.map((match) => match.replace(/<<|>>/g, ""));
-        const uniquePlaceholders = [...new Set(placeholders)];
-        setWordPlaceholders(uniquePlaceholders);
-        toast.success(`Found ${uniquePlaceholders.length} fields in the document`);
-      } else {
+      if (fields.length) {
+        setWordPlaceholders(fields);
+        toast.success(language === "he" ? `נמצאו ${fields.length} שדות במסמך` : `Found ${fields.length} fields in the document`);
+      } else if (fromEditor.current !== file) {
         setBuilderOpen(true);
       }
     } catch (error) {
       console.error("Error parsing Word template:", error);
-      toast.error("Failed to read the document");
+      const message = explainDocumentError(error, language);
+      setWordError(message);
+      toast.error(message, { duration: 15000 });
     }
   };
 
@@ -267,6 +285,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
     setWordFile(undefined);
     setValidatedWordFile(undefined);
     setWordPlaceholders([]);
+    setWordError(undefined);
     setBuilderOpen(false);
   };
 
@@ -277,6 +296,7 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
     setExcelHeaders([]);
     setNames([]);
     setSelectedNames([]);
+    setExcelError(undefined);
     lastScrolledFiles.current = undefined;
   };
 
@@ -287,6 +307,54 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
       setSelectedNames(selectedNames.filter((n) => n !== name));
     }
   };
+
+  // What the user has to do next, so the flow never ends without a way forward.
+  const he = language === "he";
+  const simplify = (s: string) => s.replace(/\(.+?\)/g, " ").replace(/\s+/g, " ").trim();
+  const automatic = ["תאריך נוכחי", "תאריך היום", "date", "today", "current date"];
+  const unmatched = excelData.length
+    ? wordPlaceholders.filter((f) => !automatic.includes(f) && !excelHeaders.some((h) => h === f || simplify(h) === f))
+    : [];
+  const unmatchedNote = unmatched.length
+    ? he
+      ? `שימו לב: לשדות ${unmatched.map((f) => `"${f}"`).join(", ")} אין עמודה באותו שם באקסל, ולכן הם יישארו ריקים.`
+      : `Note: the fields ${unmatched.map((f) => `"${f}"`).join(", ")} have no Excel column with the same name and will stay empty.`
+    : undefined;
+  const nextStep = !wordFile
+    ? null
+    : wordError
+      ? { tone: "error", icon: AlertCircle, text: wordError, note: undefined, action: null }
+      : validatedWordFile !== wordFile
+        ? null
+      : !wordPlaceholders.length
+        ? {
+            tone: "todo", icon: ArrowDown, note: undefined,
+            text: isMobile
+              ? he ? "במסמך עדיין אין שדות. סימון השדות נעשה במחשב - פתחו את האתר במחשב, או נסו את המסמך לדוגמה." : "The document has no fields yet. Fields are marked on a computer."
+              : he ? "במסמך עדיין אין שדות. סמנו את הפרטים שמשתנים בין מסמך למסמך." : "The document has no fields yet. Mark the details that change between documents.",
+            action: isMobile ? null : <Button size="sm" onClick={() => setBuilderOpen(true)}>{he ? "סמן שדות" : "Mark fields"}</Button>,
+          }
+        : !excelFile
+          ? {
+              tone: "todo", icon: ArrowDown, note: undefined,
+              text: he ? `סומנו ${wordPlaceholders.length} שדות. עכשיו העלו קובץ אקסל עם הפרטים, או מלאו אותם ידנית.` : `${wordPlaceholders.length} fields are marked. Now upload an Excel file with the details, or fill them in by hand.`,
+              action: <Button asChild size="sm" variant="outline"><Link to="/manual">{he ? "מילוי ידני" : "Fill in by hand"}</Link></Button>,
+            }
+          : excelError
+            ? { tone: "error", icon: AlertCircle, text: excelError, note: undefined, action: null }
+            : !excelData.length
+              ? null
+              : !selectedNames.length
+                ? {
+                    tone: "todo", icon: ArrowDown, note: unmatchedNote,
+                    text: he ? `נשאר רק לבחור: סמנו ברשימה שלמטה את השמות שעבורם יופקו מסמכים (${names.length} בקובץ).` : `One step left: tick the names below to issue documents for (${names.length} in the file).`,
+                    action: null,
+                  }
+                : {
+                    tone: "ok", icon: CheckCircle2, note: unmatchedNote,
+                    text: he ? `הכול מוכן: ${selectedNames.length === 1 ? "מסמך אחד" : `${selectedNames.length} מסמכים`}. לחצו למטה על ״הנפק PDF״ או ״הורד קובץ Word״.` : `All set: ${selectedNames.length} document(s). Press “Issue PDF” or “Download Word file” below.`,
+                    action: null,
+                  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -365,7 +433,23 @@ const ExcelWorkspace = ({ draft }: { draft?: IssueDraft }) => {
             <ExcelFormatGuide fields={wordPlaceholders} language={language} onOpenChange={setExcelGuideOpen} />
           </div>
         </div>
-        <TemplateBuilder file={wordFile} open={builderOpen && !isMobile} onOpenChange={setBuilderOpen} onComplete={setWordFile} onFinish={() => { if (!excelFile) { if (tourOn) endTour(); navigate("/manual"); } }} language={language} tourOn={tourOn} onEndTour={endTour} />
+        <TemplateBuilder file={wordFile} open={builderOpen && !isMobile} onOpenChange={setBuilderOpen} onComplete={(f) => { fromEditor.current = f; setWordFile(f); }} onFinish={() => { if (!excelFile) { if (tourOn) endTour(); navigate("/manual"); } }} language={language} tourOn={tourOn} onEndTour={endTour} />
+
+        {nextStep && (
+          <div
+            role="status"
+            data-testid="next-step"
+            dir={language === "he" ? "rtl" : "ltr"}
+            className={`mx-auto mb-8 flex max-w-3xl flex-col items-center gap-3 rounded-xl border p-4 text-sm sm:flex-row ${nextStep.tone === "error" ? "border-destructive/40 bg-destructive/5" : "border-ring/50 bg-accent"}`}
+          >
+            <nextStep.icon aria-hidden className={`h-5 w-5 shrink-0 ${nextStep.tone === "error" ? "text-destructive" : "text-primary"}`} />
+            <div className="min-w-0 flex-1 text-center sm:text-start">
+              <p className="font-medium text-foreground">{nextStep.text}</p>
+              {nextStep.note && <p className="mt-1 text-muted-foreground">{nextStep.note}</p>}
+            </div>
+            {nextStep.action}
+          </div>
+        )}
 
         {/* Column Selection */}
         <div ref={nextStepRef} className="scroll-mt-6">
