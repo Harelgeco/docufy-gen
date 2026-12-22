@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Download, FileText } from "lucide-react";
 import { toast } from "sonner";
 import Docxtemplater from "docxtemplater";
-import { explainDocumentError, fillOptions } from "@/lib/docxFill";
+import { explainDocumentError, fillOptions, preserveWordEdges } from "@/lib/docxFill";
 import { useState } from "react";
 import PizZip from "pizzip";
 import { saveAs } from "file-saver";
@@ -86,9 +86,11 @@ export const ExportOptions = ({
         try {
           const rowData = excelData.find((row) => row[nameColumn] === name);
           if (!rowData) throw new Error("row not found");
-          const doc = new Docxtemplater(new PizZip(templateData), { ...fillOptions() });
+          const zip = new PizZip(templateData);
+          const restoreEdges = preserveWordEdges(zip);
+          const doc = new Docxtemplater(zip, { ...fillOptions() });
           doc.render(buildTemplateData(rowData, language));
-          const outputBlob = doc.getZip().generate({
+          const outputBlob = restoreEdges(doc.getZip()).generate({
             type: "blob",
             mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
           });

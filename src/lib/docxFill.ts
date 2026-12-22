@@ -1,3 +1,5 @@
+import type PizZip from "pizzip";
+
 /**
  * Shared Docxtemplater options for every fill (preview, Word, PDF).
  * Only <<field>> text runs are touched; headers, footers, drawings and media
@@ -67,4 +69,27 @@ export function explainDocumentError(error: unknown, language: "he" | "en", form
   return he
     ? "לא הצלחנו לקרוא את המסמך. שמרו אותו מחדש ב-Word כקובץ docx והעלו שוב."
     : "We could not read the document. Save it again in Word as .docx and upload it again.";
+}
+
+/**
+ * Snapshot the immutable Word edges before Docxtemplater touches the ZIP.
+ * Restore their exact bytes after filling the body. An edge with an explicit
+ * field is left for filling, but its relationships and media are still kept.
+ * Never use the browser's render-prepared file for a Word download.
+ */
+export function preserveWordEdges(zip: PizZip): (output: PizZip) => PizZip {
+  const parts = new Map<string, Uint8Array>();
+  for (const name of Object.keys(zip.files)) {
+    const edge = /^word\/(header[^/]*|footer[^/]*)\.xml$/.test(name);
+    const resources = /^word\/_rels\/(header[^/]*|footer[^/]*)\.xml\.rels$/.test(name) || /^word\/media\//.test(name);
+    const file = zip.file(name);
+    if (!file || (!edge && !resources)) continue;
+    // Explicit fields in an edge remain supported; no-field designed edges are immutable.
+    if (edge && /<<[^<>]+>>|\{%[^}]+\}/.test(decodeXml(file.asText().replace(/<[^>]+>/g, "")))) continue;
+    parts.set(name, file.asUint8Array().slice());
+  }
+  return (output) => {
+    for (const [name, bytes] of parts) output.file(name, bytes);
+    return output;
+  };
 }

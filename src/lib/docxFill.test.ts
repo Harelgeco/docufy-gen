@@ -3,7 +3,7 @@ import { ok, strictEqual } from "node:assert";
 import { DOMParser, XMLSerializer } from "@xmldom/xmldom";
 import PizZip from "pizzip";
 import Docxtemplater from "docxtemplater";
-import { fillOptions } from "./docxFill";
+import { fillOptions, preserveWordEdges } from "./docxFill";
 
 Object.assign(globalThis, { DOMParser, XMLSerializer });
 
@@ -68,4 +68,14 @@ describe("Word template fill", () => {
     const out = new PizZip(await buildFile(s).arrayBuffer());
     strictEqual(out.file("word/header1.xml")!.asText(), original.file("word/header1.xml")!.asText());
   });
+});
+
+test("no-field headers, their relationships and media are restored even if a fill module rewrites them", async () => {
+  const zip = new PizZip(await template().arrayBuffer());
+  const paths = ["word/header1.xml", "word/_rels/header1.xml.rels", "word/media/image1.png"];
+  const original = paths.map((p) => Buffer.from(zip.file(p)!.asUint8Array()).toString("hex"));
+  const restore = preserveWordEdges(zip);
+  paths.forEach((p) => zip.file(p, "changed"));
+  restore(zip);
+  paths.forEach((p, i) => strictEqual(Buffer.from(zip.file(p)!.asUint8Array()).toString("hex"), original[i]));
 });

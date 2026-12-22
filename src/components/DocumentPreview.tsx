@@ -8,7 +8,7 @@ import {
 import { ChevronDown } from "lucide-react";
 import Docxtemplater from "docxtemplater";
 import { renderWordDocument } from "@/lib/docxRenderPrep";
-import { explainDocumentError, fillOptions } from "@/lib/docxFill";
+import { explainDocumentError, fillOptions, preserveWordEdges } from "@/lib/docxFill";
 import { PreviewPager } from "@/components/PreviewPager";
 import PizZip from "pizzip";
 import { translations, Language } from "@/lib/translations";
@@ -80,6 +80,7 @@ export const DocumentPreview = ({
         // Read the Word template and fill placeholders
         const data = await wordFile.arrayBuffer();
         const zip = new PizZip(data);
+        const restoreEdges = preserveWordEdges(zip);
         const doc = new Docxtemplater(zip, {
           ...fillOptions(),
         });
@@ -87,7 +88,7 @@ export const DocumentPreview = ({
         doc.render(buildTemplateData(rowData, language));
 
         // Generate filled DOCX blob
-        const outputBlob = doc.getZip().generate({
+        const outputBlob = restoreEdges(doc.getZip()).generate({
           type: "blob",
           mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         });

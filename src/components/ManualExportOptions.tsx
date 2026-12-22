@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { FileText, Download, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import Docxtemplater from "docxtemplater";
-import { explainDocumentError, fillOptions } from "@/lib/docxFill";
+import { explainDocumentError, fillOptions, preserveWordEdges } from "@/lib/docxFill";
 import PizZip from "pizzip";
 import { saveAs } from "file-saver";
 import { PDFGenerator } from "@/lib/pdfGenerator";
@@ -111,6 +111,7 @@ export const ManualExportOptions = ({
     try {
       const data = await wordFile.arrayBuffer();
       const zip = new PizZip(data);
+        const restoreEdges = preserveWordEdges(zip);
 
       // Configure image module - uses {%tagName} syntax (separate from text delimiters)
       const imageOpts = {
@@ -161,7 +162,7 @@ export const ManualExportOptions = ({
 
       doc.render(templateData);
 
-      return doc.getZip().generate({
+      return restoreEdges(doc.getZip()).generate({
         type: "blob",
         mimeType:
           "application/vnd.openxmlformats-officedocument.wordprocessingml.document",

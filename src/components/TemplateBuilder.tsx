@@ -173,9 +173,11 @@ export function TemplateBuilder({ file, open, onOpenChange, onComplete, onFinish
 
   const snapshot = () => {
     if (!session) return;
-    const ser = new XMLSerializer();
+    // Snapshot only parts edited before this action. Serializing every part
+    // here would silently rewrite untouched headers before buildFile runs.
     const z = session.zip;
-    for (const [part, doc] of session.docs) z.file(part, ser.serializeToString(doc));
+    const ser = new XMLSerializer();
+    for (const part of session.dirty) z.file(part, ser.serializeToString(session.docs.get(part)!));
     history.current.push(z.generate({ type: "arraybuffer" }) as ArrayBuffer);
   };
 

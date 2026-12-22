@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
 import Docxtemplater from "docxtemplater";
-import { explainDocumentError, fillOptions } from "@/lib/docxFill";
+import { explainDocumentError, fillOptions, preserveWordEdges } from "@/lib/docxFill";
 import PizZip from "pizzip";
 import { translations, Language } from "@/lib/translations";
 import ImageModule from "docxtemplater-image-module-free";
@@ -78,6 +78,7 @@ export const ManualDocumentPreview = ({
         setError(null);
         const data = await wordFile.arrayBuffer();
         const zip = new PizZip(data);
+        const restoreEdges = preserveWordEdges(zip);
 
         // Screen-only tokens: empty fields stay visible here, never in exports.
         const emptyFields: string[] = [];
@@ -147,7 +148,7 @@ export const ManualDocumentPreview = ({
 
         doc.render(templateData);
 
-        const outputBlob = doc.getZip().generate({
+        const outputBlob = restoreEdges(doc.getZip()).generate({
           type: "blob",
           mimeType:
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
