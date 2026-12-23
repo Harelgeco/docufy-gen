@@ -14,6 +14,10 @@ export const SiteFooter = ({ hideOn = [] }: { hideOn?: string[] }) => {
           <Link to="/privacy" className="hover:text-foreground">מדיניות פרטיות</Link>
           <Link to="/terms" className="hover:text-foreground">תנאי שימוש</Link>
         </nav>
+        <p className="text-center leading-relaxed sm:text-start">
+          הראל קירמה | עוסק פטור 212959548 | שדי תרומות 7, שדי תרומות |{" "}
+          <a href="mailto:support@regadoc.com" className="hover:text-foreground">support@regadoc.com</a>
+        </p>
       </div>
     </footer>
   );
