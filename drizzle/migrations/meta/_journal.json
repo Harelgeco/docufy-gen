@@ -29,6 +29,13 @@
       "when": 1794260470431,
       "tag": "0003_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798536735535,
+      "tag": "0004_single_active_session_and_server_quota",
+      "breakpoints": true
     }
   ]
 }

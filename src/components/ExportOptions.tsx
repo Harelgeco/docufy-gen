@@ -1,5 +1,4 @@
 import { useIssueGate } from "@/lib/issueGate";
-import { recordDocumentsIssued } from "@/lib/usage";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Download, FileText } from "lucide-react";
@@ -70,10 +69,10 @@ export const ExportOptions = ({
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
 
   // One loop for both formats, so progress and failures are always reported the same way.
-  const issue = async (format: "word" | "pdf") => {
+  const issue = async (format: "word" | "pdf"): Promise<number> => {
     if (!wordFile || !excelData || !selectedNames?.length || !nameColumn) {
       toast.error(he ? "חסרים פרטים להפקה. ודאו שהעליתם מסמך Word וקובץ אקסל ושבחרתם לפחות שם אחד." : "Something is missing. Upload a Word document and an Excel file, and select at least one name.");
-      return;
+      return 0;
     }
     const total = selectedNames.length;
     setProgress({ done: 0, total });
@@ -117,13 +116,13 @@ export const ExportOptions = ({
       setProgress(null);
     }
     if (successCount > 0) {
-      recordDocumentsIssued(successCount);
       toast.success(he ? (successCount === 1 ? "המסמך ירד למחשב" : `${successCount} מסמכים ירדו למחשב`) : `Downloaded ${successCount} document(s)`);
     }
     if (failed.length || successCount === 0) {
       const who = failed.length ? ` (${failed.slice(0, 3).join(", ")}${failed.length > 3 ? "…" : ""})` : "";
       toast.error(`${he ? "ההפקה לא הושלמה" : "Could not finish"}${who}. ${reason}`, { duration: 15000 });
     }
+    return successCount;
   };
   const generatePDFs = () => issue("pdf");
   const generateDocuments = () => issue("word");

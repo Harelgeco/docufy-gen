@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { translations, Language } from "@/lib/translations";
 import { cn } from "@/lib/utils";
+import { UserMenu } from "@/components/UserMenu";
+import { useAuthUser } from "@/hooks/useAuthUser";
 
 interface HeaderProps {
   language: Language;
@@ -19,16 +21,17 @@ const LANGUAGES: { code: Language; label: string }[] = [
 export const Header = ({ language, onLanguageChange }: HeaderProps) => {
   const t = translations[language];
   const location = useLocation();
+  const user = useAuthUser();
   const [langOpen, setLangOpen] = useState(false);
 
   return (
     <header className="border-b border-border bg-card">
       <div className="container mx-auto px-4 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-8">
-            <Link to="/" className="flex items-center gap-3">
-              <FileText className="w-8 h-8 text-primary" />
-              <h1 className="text-2xl font-bold text-foreground">
+        <div className={cn("flex items-center justify-between", user && "max-sm:gap-1.5")}>
+          <div className={cn("flex items-center gap-8", user && "max-sm:gap-1.5")}>
+            <Link to="/" className={cn("flex items-center gap-3", user && "max-sm:gap-1.5")}>
+              <FileText className={cn("w-8 h-8 text-primary", user && "max-sm:h-6 max-sm:w-6 max-[374px]:hidden")} />
+              <h1 className={cn("text-2xl font-bold text-foreground", user && "max-sm:whitespace-nowrap max-sm:text-lg")}>
                 {t.appTitle}
               </h1>
             </Link>
@@ -39,6 +42,7 @@ export const Header = ({ language, onLanguageChange }: HeaderProps) => {
                 to="/excel"
                 className={cn(
                   "px-4 py-2 rounded-lg text-sm font-medium transition-colors",
+                  user && "max-sm:px-2 max-sm:text-center",
                   location.pathname === "/excel"
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -50,6 +54,7 @@ export const Header = ({ language, onLanguageChange }: HeaderProps) => {
                 to="/manual"
                 className={cn(
                   "px-4 py-2 rounded-lg text-sm font-medium transition-colors",
+                  user && "max-sm:px-2 max-sm:text-center",
                   location.pathname === "/manual"
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -60,7 +65,7 @@ export const Header = ({ language, onLanguageChange }: HeaderProps) => {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className={cn("flex items-center gap-2", user && "max-sm:gap-1")}>
             <Popover open={langOpen} onOpenChange={setLangOpen}>
               <PopoverTrigger asChild>
                 <Button
@@ -101,6 +106,7 @@ export const Header = ({ language, onLanguageChange }: HeaderProps) => {
                 ))}
               </PopoverContent>
             </Popover>
+            {user && <UserMenu user={user} language={language} />}
           </div>
         </div>
       </div>

@@ -1,5 +1,4 @@
 import { useIssueGate } from "@/lib/issueGate";
-import { recordDocumentsIssued } from "@/lib/usage";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -173,28 +172,29 @@ export const ManualExportOptions = ({
     }
   };
 
-  const handleDownloadWord = async () => {
+  const handleDownloadWord = async (): Promise<number> => {
     setGenerating(true);
     try {
       const blob = await generateDocument();
       if (blob) {
         const fileName = `document_${new Date().toISOString().split("T")[0]}.docx`;
         saveAs(blob, fileName);
-        recordDocumentsIssued(1);
         toast.success(
           language === "he" ? "המסמך הורד בהצלחה" : "Document downloaded successfully"
         );
+        return 1;
       } else {
         throw new Error("Failed to generate document");
       }
     } catch (error) {
       toast.error(explainDocumentError(error, language, "word"), { duration: 15000 });
+      return 0;
     } finally {
       setGenerating(false);
     }
   };
 
-  const handleDownloadPDF = async () => {
+  const handleDownloadPDF = async (): Promise<number> => {
     setGenerating(true);
     try {
       const blob = await generateDocument();
@@ -211,13 +211,14 @@ export const ManualExportOptions = ({
         onProgress: (status) => console.log("PDF Generation:", status),
       });
 
-      recordDocumentsIssued(1);
       toast.success(
         language === "he" ? "ה-PDF הורד בהצלחה" : "PDF downloaded successfully"
       );
+      return 1;
     } catch (error) {
       console.error("Error generating PDF:", error);
       toast.error(explainDocumentError(error, language, "pdf"), { duration: 15000 });
+      return 0;
     } finally {
       setGenerating(false);
     }

@@ -10,7 +10,7 @@ const faqs = [
 ];
 
 export const LandingFaq = () => (
-  <section aria-labelledby="faq-title" className="py-16 md:py-24">
+  <section id="faq" aria-labelledby="faq-title" className="scroll-mt-16 py-16 md:py-24">
     <div className="container mx-auto px-4 max-w-3xl">
       <h2 id="faq-title" className="text-2xl md:text-3xl font-bold text-center mb-8">שאלות נפוצות</h2>
       <Accordion type="single" collapsible className="rounded-xl border border-border bg-card px-5">

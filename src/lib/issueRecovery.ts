@@ -44,7 +44,7 @@ async function transaction<T>(run: (store: IDBObjectStore, result: (value: T) =>
   });
 }
 
-export async function saveIssueDraft(draft: IssueDraft, format: IssueFormat, id: string = crypto.randomUUID()): Promise<string> {
+export async function saveIssueDraft(draft: IssueDraft, format: IssueFormat | undefined, id: string = crypto.randomUUID()): Promise<string> {
   return transaction<string>((store, result) => {
     store.put({ id, draft, format, expires: Date.now() + RECOVERY_TTL } satisfies Recovery);
     result(id);

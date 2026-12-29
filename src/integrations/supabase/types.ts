@@ -14,8 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      issue_reservations: {
+        Row: {
+          created_at: string
+          document_count: number
+          id: string
+          released: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          document_count: number
+          id?: string
+          released?: boolean
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          document_count?: number
+          id?: string
+          released?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "issue_reservations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
+          active_session_at: string | null
           created_at: string
           documents_issued: number
           email: string | null
@@ -26,6 +60,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          active_session_at?: string | null
           created_at?: string
           documents_issued?: number
           email?: string | null
@@ -35,6 +70,7 @@ export type Database = {
           usage_month?: string
         }
         Update: {
+          active_session_at?: string | null
           created_at?: string
           documents_issued?: number
           email?: string | null
@@ -85,6 +121,20 @@ export type Database = {
           tier: Database["public"]["Enums"]["subscription_tier"]
         }[]
       }
+      current_session_state: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      free_monthly_limit: { Args: Record<PropertyKey, never>; Returns: number }
+      get_account_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          monthly_limit: number
+          status: string
+          tier: string
+          used: number
+        }[]
+      }
       get_issue_usage: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -100,6 +150,18 @@ export type Database = {
         Returns: boolean
       }
       record_documents_issued: { Args: { _count: number }; Returns: undefined }
+      release_documents: {
+        Args: { _count: number; _reservation_id: string }
+        Returns: undefined
+      }
+      reserve_documents: {
+        Args: { _count: number }
+        Returns: {
+          remaining: number
+          reservation_id: string
+          status: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "user"

@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { FileText } from "lucide-react";
+import { UserMenu } from "@/components/UserMenu";
+import { useAuthUser } from "@/hooks/useAuthUser";
 
 type Section = { h: string; p: string[] };
 
@@ -29,15 +31,17 @@ const terms: Section[] = [
 ];
 
 const LegalPage = ({ kind }: { kind: "privacy" | "terms" }) => {
+  const user = useAuthUser();
   const sections = kind === "privacy" ? privacy : terms;
   const title = kind === "privacy" ? "מדיניות פרטיות" : "תנאי שימוש - רגע-דוק";
   return (
     <div dir="rtl" className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border bg-card">
-        <div className="container mx-auto px-4 py-4">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between gap-2">
           <Link to="/" className="inline-flex items-center gap-2 font-bold text-lg">
             <FileText className="h-6 w-6 text-primary" /> RegaDoc
           </Link>
+          {user && <UserMenu user={user} />}
         </div>
       </header>
       <main className="container mx-auto px-4 max-w-3xl py-12">

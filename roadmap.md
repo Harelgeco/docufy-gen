@@ -24,3 +24,5 @@
 - [x] Paginate by section page dimensions and margins, honor explicit breaks, repeat inherited headers, and add preview navigation.
 - [x] Make the post-editor next step and disabled/error states clear in Excel and manual flows.
 - [x] Verify two-page header-rich Word + Excel through real PDF/Word downloads, inspect screenshots and keep regression tests.
+
+- [x] User menu, profile page, one active sign-in per user and server-side quota; verify with one user in two browsers, then publish.

@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthDialog, AuthMode } from "@/components/AuthDialog";
-import { checkIssueAllowance, QUOTA_ENFORCED, FREE_MONTHLY_LIMIT } from "@/lib/quota";
+import { releaseDocuments, reserveDocuments } from "@/lib/account";
+import { runReserved } from "@/lib/issueReservation";
+import { registerOpenWork, reportSessionEnded, whileIssuing } from "@/lib/sessionEvents";
 import { toast } from "sonner";
 import { saveIssueDraft, claimIssue, deleteIssueDraft, recoveryId, recoveryUrl, type IssueDraft, type IssueFormat } from "./issueRecovery";
 
 /**
+ * The server approves the sign-in and the monthly allowance before anything is produced.
+ * Handlers return how many documents were really produced.
  * Guests can do everything except issue documents. `gate(count, run)` runs the
  * download immediately for signed-in users, otherwise opens sign-up and runs it
  * right after the user signs in, so nothing they prepared is lost.
  */
-export function useIssueGate(draft: IssueDraft | undefined, handlers: Record<IssueFormat, () => Promise<void>>) {
+export function useIssueGate(draft: IssueDraft | undefined, handlers: Record<IssueFormat, () => Promise<number>>) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<AuthMode>("signup");
   const current = useRef({ draft, handlers });
@@ -19,20 +23,19 @@ export function useIssueGate(draft: IssueDraft | undefined, handlers: Record<Iss
   const idRef = useRef<string | null>(recoveryId());
   const [returnTo, setReturnTo] = useState<string>();
 
-  const tryRun = async (count: number, run: () => Promise<void>) => {
-    if (QUOTA_ENFORCED) {
-      const { data } = await supabase.rpc("get_issue_usage");
-      const row = Array.isArray(data) ? data[0] : data;
-      const a = checkIssueAllowance(row?.tier ?? "free", row?.used ?? 0, count);
-      if (!a.allowed) {
-        toast.error(
-          `בחינם אפשר להנפיק ${FREE_MONTHLY_LIMIT} מסמכים בחודש (נשארו ${a.remaining}). לכמות גדולה יותר נדרשת הגרסה בתשלום.`,
-        );
-        return;
-      }
+  /** True once at least one document was produced. */
+  const tryRun = async (count: number, run: () => Promise<number>): Promise<boolean> => {
+    const result = await whileIssuing(() => runReserved(count, reserveDocuments, run, releaseDocuments));
+    if (result.status === "replaced" || result.status === "ended") reportSessionEnded(result.status);
+    else if (result.status === "over_limit") {
+      toast.error(`המכסה החינמית לא מספיקה: נשארו ${result.remaining ?? 0} מסמכים החודש. לכמות גדולה יותר נדרשת הגרסה בתשלום.`);
+    } else if (result.status !== "ok") {
+      toast.error("לא הצלחנו לאמת את החשבון, ולכן ההפקה לא התחילה. העבודה נשארה כאן; נסו שוב.");
     }
-    await run();
+    return result.issued > 0;
   };
+
+  useEffect(() => registerOpenWork(() => current.current.draft), []);
 
   useEffect(() => {
     const resume = async () => {
@@ -46,7 +49,7 @@ export function useIssueGate(draft: IssueDraft | undefined, handlers: Record<Iss
         const format = await claimIssue(id);
         if (!format) return;
         setOpen(false);
-        await tryRun(saved.kind === "manual" ? 1 : saved.selectedNames?.length ?? 0, current.current.handlers[format]);
+        if (!(await tryRun(saved.kind === "manual" ? 1 : saved.selectedNames?.length ?? 0, current.current.handlers[format]))) return;
         await deleteIssueDraft(id);
         idRef.current = null;
         const url = new URL(window.location.href);
@@ -69,7 +72,7 @@ export function useIssueGate(draft: IssueDraft | undefined, handlers: Record<Iss
     if (data.session) return tryRun(count, current.current.handlers[format]);
     if (!current.current.draft) return;
     try {
-      const id = await saveIssueDraft(current.current.draft, format, idRef.current ?? undefined);
+      const id = await saveIssueDraft(current.current.draft, format, idRef.current ?? recoveryId() ?? undefined);
       idRef.current = id;
       const url = recoveryUrl(id);
       window.history.replaceState(window.history.state, "", url);

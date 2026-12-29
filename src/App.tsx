@@ -9,8 +9,10 @@ import ManualEntry from "./pages/ManualEntry";
 import NotFound from "./pages/NotFound";
 import LegalPage from "./pages/LegalPage";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SessionGuard } from "@/components/SessionGuard";
 import { lazy, Suspense } from "react";
 const Admin = lazy(() => import("./pages/Admin"));
+const Profile = lazy(() => import("./pages/Profile"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 
 const queryClient = new QueryClient();
@@ -29,9 +31,11 @@ const App = () => (
           <Route path="/terms" element={<LegalPage kind="terms" />} />
           <Route path="/admin" element={<Suspense fallback={null}><Admin /></Suspense>} />
           <Route path="/pricing" element={<Suspense fallback={null}><Pricing /></Suspense>} />
+          <Route path="/profile" element={<Suspense fallback={null}><Profile /></Suspense>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <SessionGuard />
         <SiteFooter hideOn={["/", "/pricing"]} />
       </BrowserRouter>
     </TooltipProvider>

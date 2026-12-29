@@ -1,12 +1,12 @@
 import { SiteFooter } from "@/components/SiteFooter";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { FileText, Upload, MousePointerClick, FileDown, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuthDialog, AuthMode } from "@/components/AuthDialog";
-import { supabase } from "@/integrations/supabase/client";
-import type { User } from "@supabase/supabase-js";
+import { UserMenu } from "@/components/UserMenu";
+import { useAuthUser } from "@/hooks/useAuthUser";
 import { ProblemSolution } from "@/components/ProblemSolution";
 import { HeroIllustration } from "@/components/landing/HeroIllustration";
 import { LandingFaq } from "@/components/landing/LandingFaq";
@@ -20,15 +20,14 @@ const steps = [
 const Landing = () => {
   const [authOpen, setAuthOpen] = useState(false);
   const [mode, setMode] = useState<AuthMode>("signup");
-  const [user, setUser] = useState<User | null>(null);
+  const user = useAuthUser();
+  const { hash, key } = useLocation();
   const navigate = useNavigate();
   const reduce = useReducedMotion();
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setUser(s?.user ?? null));
-    supabase.auth.getUser().then(({ data }) => setUser(data.user));
-    return () => data.subscription.unsubscribe();
-  }, []);
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash, key]);
 
   const openAuth = (m: AuthMode) => {
     if (user) return navigate("/excel");
@@ -57,8 +56,8 @@ const Landing = () => {
           <div className="flex items-center gap-1 sm:gap-2">
             {user ? (
               <>
-                <Button variant="ghost" className="h-11" onClick={() => supabase.auth.signOut()}>התנתק</Button>
-                <Button variant="outline" className="h-11" onClick={() => navigate("/excel")}>לאפליקציה</Button>
+                <Button variant="ghost" className="h-11" onClick={() => navigate("/excel")}>לאפליקציה</Button>
+                <UserMenu user={user} />
               </>
             ) : (
               <>
