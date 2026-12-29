@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import { UpgradeLink } from "@/components/UpgradeLink";
 
 export const SiteFooter = ({ hideOn = [] }: { hideOn?: string[] }) => {
   const { pathname } = useLocation();
@@ -11,7 +12,7 @@ export const SiteFooter = ({ hideOn = [] }: { hideOn?: string[] }) => {
           <Link to="/#how" className="hover:text-foreground">איך זה עובד</Link>
           <Link to="/excel" className="hover:text-foreground">מצב Excel</Link>
           <Link to="/manual" className="hover:text-foreground">הזנה ידנית</Link>
-          <Link to="/pricing" className="hover:text-foreground">מחירים</Link>
+          <UpgradeLink className="h-auto min-h-0 rounded-none px-0 py-0 text-sm font-normal text-muted-foreground hover:bg-transparent hover:text-foreground" />
           <Link to="/privacy" className="hover:text-foreground">מדיניות פרטיות</Link>
           <Link to="/terms" className="hover:text-foreground">תנאי שימוש</Link>
         </nav>

@@ -4,6 +4,7 @@ import { Check, Copy, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { UserMenu } from "@/components/UserMenu";
+import { UpgradeLink } from "@/components/UpgradeLink";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { CONTACT_EMAIL, planMailto } from "@/lib/plans";
 
@@ -82,7 +83,7 @@ const Pricing = () => {
             <span>רגע-דוק</span>
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
-            <Button asChild variant="ghost" className="h-11 px-3"><Link to="/pricing" aria-current="page">מחירים</Link></Button>
+            <UpgradeLink className="h-11 px-3" current />
             {user && <UserMenu user={user} />}
           </div>
         </div>

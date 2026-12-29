@@ -6,6 +6,7 @@ import { FileText, Upload, MousePointerClick, FileDown, ArrowLeft } from "lucide
 import { Button } from "@/components/ui/button";
 import { AuthDialog, AuthMode } from "@/components/AuthDialog";
 import { UserMenu } from "@/components/UserMenu";
+import { UpgradeLink } from "@/components/UpgradeLink";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { ProblemSolution } from "@/components/ProblemSolution";
 import { HeroIllustration } from "@/components/landing/HeroIllustration";
@@ -54,7 +55,7 @@ const Landing = () => {
             <span className="hidden sm:inline font-normal text-sm text-muted-foreground">מסמכים ברגע</span>
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
-            <Button asChild variant="ghost" className="h-11 px-2 sm:px-4"><Link to="/pricing">מחירים</Link></Button>
+            <UpgradeLink className="h-11 px-2 sm:px-4" />
             {user ? (
               <>
                 <Button variant="ghost" className="h-11 px-2 sm:px-4" onClick={() => navigate("/excel")}>לאפליקציה</Button>

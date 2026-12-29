@@ -6,6 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { translations, Language } from "@/lib/translations";
 import { cn } from "@/lib/utils";
 import { UserMenu } from "@/components/UserMenu";
+import { UpgradeLink } from "@/components/UpgradeLink";
 import { useAuthUser } from "@/hooks/useAuthUser";
 
 interface HeaderProps {
@@ -60,12 +61,10 @@ export const Header = ({ language, onLanguageChange }: HeaderProps) => {
               >
                 {t.manualMode}
               </Link>
-              <Link
-                to="/pricing"
+              <UpgradeLink
+                label={t.upgrade}
                 className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
-                {t.pricing}
-              </Link>
+              />
             </nav>
           </div>
 

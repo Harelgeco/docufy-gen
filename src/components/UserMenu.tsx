@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import type { Language } from "@/lib/translations";
 
 const LABELS = {
-  he: { menu: "תפריט משתמש", profile: "הפרופיל שלי", upgrade: "שדרגו ל-Pro", help: "עזרה", signOut: "התנתקות", failed: "ההתנתקות נכשלה, נסו שוב" },
+  he: { menu: "תפריט משתמש", profile: "הפרופיל שלי", upgrade: "שדרג ל-Pro", help: "עזרה", signOut: "התנתקות", failed: "ההתנתקות נכשלה, נסו שוב" },
   en: { menu: "User menu", profile: "My profile", upgrade: "Upgrade to Pro", help: "Help", signOut: "Sign out", failed: "Could not sign out, try again" },
 };
 

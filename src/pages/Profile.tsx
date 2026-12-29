@@ -4,6 +4,7 @@ import { FileText } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { AuthDialog, type AuthMode } from "@/components/AuthDialog";
 import { UserMenu } from "@/components/UserMenu";
+import { UpgradeLink } from "@/components/UpgradeLink";
 import { Button } from "@/components/ui/button";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { getAccount } from "@/lib/account";
@@ -40,7 +41,7 @@ const Profile = () => {
             <FileText className="h-6 w-6 text-primary" aria-hidden="true" /> רגע-דוק
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
-            <Button asChild variant="ghost" className="h-11 px-3"><Link to="/pricing">מחירים</Link></Button>
+            <UpgradeLink className="h-11 px-3" />
             {user && <UserMenu user={user} />}
           </div>
         </div>

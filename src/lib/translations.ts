@@ -7,6 +7,7 @@ export const translations = {
     excelMode: "מצב אקסל",
     manualMode: "הזנה ידנית",
     pricing: "מחירים",
+    upgrade: "שדרג ל-Pro",
     
     // Hero
     heroTitle: "צור מסמכים מותאמים אישית תוך שניות",
@@ -87,6 +88,7 @@ export const translations = {
     excelMode: "Excel Mode",
     manualMode: "Manual Entry",
     pricing: "Pricing",
+    upgrade: "Upgrade to Pro",
     
     // Hero
     heroTitle: "Generate Custom Documents in Seconds",
