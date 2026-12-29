@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Copy, FileText } from "lucide-react";
-import { toast } from "sonner";
+import { Check, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UserMenu } from "@/components/UserMenu";
 import { UpgradeLink } from "@/components/UpgradeLink";
@@ -32,40 +31,11 @@ const Price = ({ price, terms }: { price: string; terms: string }) => (
   </p>
 );
 
-/** The address stays visible for visitors whose device has no mail app. */
-const ContactToPay = ({ plan, variant }: { plan: string; variant?: "outline" }) => {
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const t = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(t);
-  }, [copied]);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(CONTACT_EMAIL);
-      setCopied(true);
-      toast.success("הכתובת הועתקה");
-    } catch {
-      toast.error("ההעתקה לא הצליחה. אפשר לסמן את הכתובת ולהעתיק ידנית.");
-    }
-  };
-
-  return (
-    <div className="mt-auto">
-      <Button asChild variant={variant} className="h-auto min-h-12 w-full whitespace-normal px-3 text-center text-base">
-        <a href={planMailto(plan)}>צרו קשר לתשלום והטמעה</a>
-      </Button>
-      <div className="mt-2 flex items-center justify-center gap-1">
-        <bdi className="select-all whitespace-nowrap text-sm text-muted-foreground md:max-lg:text-xs">{CONTACT_EMAIL}</bdi>
-        <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0" onClick={copy} aria-label="העתקת כתובת האימייל" title="העתקת כתובת האימייל">
-          {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-        </Button>
-      </div>
-    </div>
-  );
-};
+const PayButton = ({ plan, variant }: { plan: string; variant?: "outline" }) => (
+  <Button asChild variant={variant} className="mt-auto h-auto min-h-12 w-full whitespace-normal px-3 text-center text-base">
+    <a href={planMailto(plan)}>צרו קשר לתשלום והטמעה</a>
+  </Button>
+);
 
 const cardClass = "flex min-w-0 flex-col rounded-xl border border-border bg-card p-6";
 
@@ -99,7 +69,7 @@ const Pricing = () => {
             <h2 className="text-xl font-bold">חינם</h2>
             <Price price="0 ₪" terms="3 מסמכים בחודש" />
             <p className="mb-8 mt-5 text-base leading-7 text-muted-foreground">כדי לנסות על מסמך משלכם</p>
-            <Button asChild variant="outline" className="mt-auto h-12 w-full text-base md:mb-[52px]">
+            <Button asChild variant="outline" className="mt-auto h-12 w-full text-base">
               <Link to="/excel?tour=1">התחילו בחינם</Link>
             </Button>
           </article>
@@ -109,7 +79,7 @@ const Pricing = () => {
             <Price price="39 ₪" terms="בתשלום חד-פעמי" />
             <p className="mt-5 text-base leading-7 text-muted-foreground">לפרויקט חד-פעמי עם כמה מסמכים</p>
             <Feature>ללא תוקף</Feature>
-            <ContactToPay plan="כרטיסיית 50 מסמכים" variant="outline" />
+            <PayButton plan="כרטיסיית 50 מסמכים" variant="outline" />
           </article>
 
           <article className={cardClass}>
@@ -146,12 +116,24 @@ const Pricing = () => {
             </div>
             <p className="mt-5 text-base leading-7 text-muted-foreground">למשרדים שמפיקים מסמכים באופן קבוע</p>
             <Feature>הפקת מסמכים ללא הגבלה חודשית</Feature>
-            <ContactToPay plan={pro.name} />
+            <PayButton plan={pro.name} />
           </article>
         </section>
 
         <p className="mt-6 text-center text-base font-medium">
           בכל המסלולים: מילוי מאקסל או בהזנה ידנית, והורדה ב-Word או ב-PDF
+        </p>
+
+        <p className="mt-4 text-center text-base">
+          ליצירת קשר:{" "}
+          <bdi>
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className={`rounded font-medium text-primary underline underline-offset-4 ${focusRing}`}
+            >
+              {CONTACT_EMAIL}
+            </a>
+          </bdi>
         </p>
       </main>
     </div>
