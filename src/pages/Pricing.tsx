@@ -1,40 +1,27 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, CircleAlert, CircleCheck, FileText, Loader2 } from "lucide-react";
+import { Check, Copy, FileText } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { isPreviewHost } from "@/lib/previewHost";
-import NotFound from "./NotFound";
+import { UserMenu } from "@/components/UserMenu";
+import { useAuthUser } from "@/hooks/useAuthUser";
+import { CONTACT_EMAIL, planMailto } from "@/lib/plans";
 
 type Billing = "monthly" | "yearly";
-type Step = "summary" | "checking" | "approved" | "failed";
-type Outcome = "approved" | "failed";
-interface Choice { name: string; amount: string; renewal: string }
 
 const PRO: Record<Billing, { price: string; terms: string; name: string }> = {
-  monthly: { price: "79 ₪", terms: "לחודש, מתחדש מדי חודש", name: "Pro חודשי" },
-  yearly: { price: "790 ₪ לשנה", terms: "חיוב אחד עכשיו, מתחדש מדי שנה", name: "Pro שנתי" },
-};
-
-const nextRenewal = (billing: Billing) => {
-  const d = new Date();
-  if (billing === "monthly") d.setMonth(d.getMonth() + 1);
-  else d.setFullYear(d.getFullYear() + 1);
-  return d.toLocaleDateString("he-IL");
+  monthly: { price: "79 ₪", terms: "לחודש", name: "Pro חודשי" },
+  yearly: { price: "790 ₪", terms: "לשנה", name: "Pro שנתי" },
 };
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-const Features = ({ items }: { items: string[] }) => (
-  <ul className="mb-8 mt-5 space-y-2 text-base">
-    {items.map((item) => (
-      <li key={item} className="flex items-start gap-2">
-        <Check className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-        <span>{item}</span>
-      </li>
-    ))}
-  </ul>
+const Feature = ({ children }: { children: string }) => (
+  <p className="mb-8 mt-5 flex items-start gap-2 text-base">
+    <Check className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+    <span>{children}</span>
+  </p>
 );
 
 const Price = ({ price, terms }: { price: string; terms: string }) => (
@@ -44,47 +31,60 @@ const Price = ({ price, terms }: { price: string; terms: string }) => (
   </p>
 );
 
+/** The address stays visible for visitors whose device has no mail app. */
+const ContactToPay = ({ plan, variant }: { plan: string; variant?: "outline" }) => {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(t);
+  }, [copied]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopied(true);
+      toast.success("הכתובת הועתקה");
+    } catch {
+      toast.error("ההעתקה לא הצליחה. אפשר לסמן את הכתובת ולהעתיק ידנית.");
+    }
+  };
+
+  return (
+    <div className="mt-auto">
+      <Button asChild variant={variant} className="h-auto min-h-12 w-full whitespace-normal px-3 text-center text-base">
+        <a href={planMailto(plan)}>צרו קשר לתשלום והטמעה</a>
+      </Button>
+      <div className="mt-2 flex items-center justify-center gap-1">
+        <bdi className="select-all whitespace-nowrap text-sm text-muted-foreground md:max-lg:text-xs">{CONTACT_EMAIL}</bdi>
+        <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0" onClick={copy} aria-label="העתקת כתובת האימייל" title="העתקת כתובת האימייל">
+          {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+        </Button>
+      </div>
+    </div>
+  );
+};
+
 const cardClass = "flex min-w-0 flex-col rounded-xl border border-border bg-card p-6";
 
 const Pricing = () => {
+  const user = useAuthUser();
   const [billing, setBilling] = useState<Billing>("monthly");
-  const [choice, setChoice] = useState<Choice | null>(null);
-  const [step, setStep] = useState<Step>("summary");
-  const [outcome, setOutcome] = useState<Outcome>("approved");
-  const panel = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (step !== "checking") return;
-    const t = setTimeout(() => setStep(outcome), 1400);
-    return () => clearTimeout(t);
-  }, [step, outcome]);
-
-  // Move keyboard focus to the new state so it is announced and never lost.
-  useEffect(() => {
-    if (choice && step !== "summary") panel.current?.focus();
-  }, [step, choice]);
-
-  if (!isPreviewHost(window.location.hostname)) return <NotFound />;
-
-  const open = (c: Choice) => {
-    setChoice(c);
-    setStep("summary");
-    setOutcome("approved");
-  };
-  const close = () => setChoice(null);
   const pro = PRO[billing];
 
   return (
     <div dir="rtl" className="min-h-screen overflow-x-hidden bg-background text-foreground">
-      <p className="bg-secondary px-4 py-2 text-center text-sm font-medium text-foreground">
-        תצוגה מקדימה | המחירים לבדיקה בלבד
-      </p>
       <header className="border-b border-border">
-        <div className="container mx-auto flex h-16 items-center px-4">
+        <div className="container mx-auto flex h-16 items-center justify-between gap-2 px-4">
           <Link to="/" className={`flex items-center gap-2 rounded-md text-lg font-bold ${focusRing}`}>
             <FileText className="h-6 w-6 text-primary" aria-hidden="true" />
             <span>רגע-דוק</span>
           </Link>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <Button asChild variant="ghost" className="h-11 px-3"><Link to="/pricing" aria-current="page">מחירים</Link></Button>
+            {user && <UserMenu user={user} />}
+          </div>
         </div>
       </header>
 
@@ -98,7 +98,7 @@ const Pricing = () => {
             <h2 className="text-xl font-bold">חינם</h2>
             <Price price="0 ₪" terms="3 מסמכים בחודש" />
             <p className="mb-8 mt-5 text-base leading-7 text-muted-foreground">כדי לנסות על מסמך משלכם</p>
-            <Button asChild variant="outline" className="mt-auto h-12 w-full text-base">
+            <Button asChild variant="outline" className="mt-auto h-12 w-full text-base md:mb-[52px]">
               <Link to="/excel?tour=1">התחילו בחינם</Link>
             </Button>
           </article>
@@ -107,22 +107,14 @@ const Pricing = () => {
             <h2 className="text-xl font-bold">כרטיסיית 50 מסמכים</h2>
             <Price price="39 ₪" terms="בתשלום חד-פעמי" />
             <p className="mt-5 text-base leading-7 text-muted-foreground">לפרויקט חד-פעמי עם כמה מסמכים</p>
-            <Features items={["ללא תוקף", "ללא חידוש אוטומטי"]} />
-            <Button
-              variant="outline"
-              className="mt-auto h-12 w-full text-base"
-              onClick={() =>
-                open({ name: "כרטיסיית 50 מסמכים", amount: "39 ₪", renewal: "תשלום חד-פעמי. לא מתחדש ואין לו תוקף." })
-              }
-            >
-              בחרו בכרטיסייה
-            </Button>
+            <Feature>ללא תוקף</Feature>
+            <ContactToPay plan="כרטיסיית 50 מסמכים" variant="outline" />
           </article>
 
           <article className={cardClass}>
             <h2 className="text-xl font-bold">Pro</h2>
             <fieldset className="mt-8 w-full max-w-[260px]">
-              <legend className="sr-only">תקופת חיוב</legend>
+              <legend className="sr-only">חודשי או שנתי</legend>
               <div dir="ltr" className="flex rounded-full bg-secondary p-1">
                 {(["monthly", "yearly"] as Billing[]).map((b) => (
                   <label key={b} className="relative min-w-0 flex-1 cursor-pointer text-center">
@@ -152,122 +144,15 @@ const Pricing = () => {
               <Price price={pro.price} terms={pro.terms} />
             </div>
             <p className="mt-5 text-base leading-7 text-muted-foreground">למשרדים שמפיקים מסמכים באופן קבוע</p>
-            <Features items={["הפקת מסמכים ללא הגבלה חודשית"]} />
-            <Button
-              className="mt-auto h-12 w-full text-base"
-              onClick={() =>
-                open({
-                  name: pro.name,
-                  amount: billing === "monthly" ? "79 ₪" : "790 ₪",
-                  renewal:
-                    billing === "monthly"
-                      ? `מתחדש מדי חודש ב-79 ₪. החידוש הבא: ${nextRenewal(billing)}.`
-                      : `מתחדש מדי שנה ב-790 ₪ בחיוב אחד. החידוש הבא: ${nextRenewal(billing)}.`,
-                })
-              }
-            >
-              בחרו Pro
-            </Button>
+            <Feature>הפקת מסמכים ללא הגבלה חודשית</Feature>
+            <ContactToPay plan={pro.name} />
           </article>
         </section>
 
         <p className="mt-6 text-center text-base font-medium">
           בכל המסלולים: מילוי מאקסל או בהזנה ידנית, והורדה ב-Word או ב-PDF
         </p>
-        <p className="mt-3 text-sm text-muted-foreground">כל הפעולות במסך הזה הן להמחשה בלבד. לא מתבצע חיוב.</p>
       </main>
-
-      <Dialog open={!!choice} onOpenChange={(o) => !o && close()}>
-        <DialogContent dir="rtl" className="max-w-md">
-          {choice && (
-            <div
-              key={step}
-              ref={panel}
-              tabIndex={-1}
-              className="outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
-            >
-              <DialogHeader className="pr-8 text-right sm:text-right">
-                <DialogTitle className="flex items-center gap-2 text-xl">
-                  {step === "checking" && <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary motion-reduce:animate-none" aria-hidden="true" />}
-                  {step === "approved" && <CircleCheck className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />}
-                  {step === "failed" && <CircleAlert className="h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />}
-                  {step === "summary" && "סיכום הבחירה"}
-                  {step === "checking" && "בודקים את התשלום"}
-                  {step === "approved" && "התשלום אושר בהדמיה"}
-                  {step === "failed" && "התשלום לא הושלם בהדמיה"}
-                </DialogTitle>
-                <DialogDescription className="text-right">הדמיה בלבד. לא נאספים פרטי כרטיס ולא מתבצע חיוב.</DialogDescription>
-              </DialogHeader>
-
-              <p role="status" aria-live="polite" className="sr-only">
-                {step === "checking" && "בודקים את התשלום"}
-                {step === "approved" && "התשלום אושר בהדמיה"}
-                {step === "failed" && "התשלום לא הושלם בהדמיה"}
-              </p>
-
-              <dl className="mt-4 space-y-3 rounded-lg border border-border bg-muted/50 p-4 text-base">
-                <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-muted-foreground">מסלול</dt>
-                  <dd className="font-semibold">{choice.name}</dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-muted-foreground">סכום מלא</dt>
-                  <dd className="text-xl font-extrabold">{choice.amount}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">חידוש</dt>
-                  <dd className="font-medium">{choice.renewal}</dd>
-                </div>
-              </dl>
-
-              {step === "summary" && (
-                <>
-                  <fieldset className="mt-4">
-                    <legend className="text-sm font-medium">איזו תוצאה להדגים?</legend>
-                    <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                      {([["approved", "תשלום שאושר"], ["failed", "תשלום שלא הושלם"]] as [Outcome, string][]).map(([v, label]) => (
-                        <label key={v} className="flex cursor-pointer items-center gap-2">
-                          <input
-                            type="radio"
-                            name="outcome"
-                            className={`h-4 w-4 accent-[hsl(var(--primary))] ${focusRing}`}
-                            checked={outcome === v}
-                            onChange={() => setOutcome(v)}
-                          />
-                          {label}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                  <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-start">
-                    <Button className="h-11 text-base" onClick={() => setStep("checking")}>הדמיית תשלום</Button>
-                    <Button variant="outline" className="h-11 text-base" onClick={close}>ביטול</Button>
-                  </div>
-                </>
-              )}
-
-              {step === "approved" && (
-                <Button className="mt-6 h-11 w-full text-base" onClick={close}>חזרה לתמחור</Button>
-              )}
-
-              {step === "failed" && (
-                <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-                  <Button
-                    className="h-11 text-base"
-                    onClick={() => {
-                      setOutcome("approved");
-                      setStep("checking");
-                    }}
-                  >
-                    נסו שוב
-                  </Button>
-                  <Button variant="outline" className="h-11 text-base" onClick={close}>חזרה לתמחור</Button>
-                </div>
-              )}
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

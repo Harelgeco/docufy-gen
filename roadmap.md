@@ -26,3 +26,4 @@
 - [x] Verify two-page header-rich Word + Excel through real PDF/Word downloads, inspect screenshots and keep regression tests.
 
 - [x] User menu, profile page, one active sign-in per user and server-side quota; verify with one user in two browsers, then publish.
+- [x] Make /pricing public with contact-to-pay buttons, pricing links and the free-only upgrade line; publish and verify live.

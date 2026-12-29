@@ -36,7 +36,7 @@ const App = () => (
           <Route path="*" element={<NotFound />} />
         </Routes>
         <SessionGuard />
-        <SiteFooter hideOn={["/", "/pricing"]} />
+        <SiteFooter hideOn={["/"]} />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

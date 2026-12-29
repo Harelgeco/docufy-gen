@@ -54,15 +54,16 @@ const Landing = () => {
             <span className="hidden sm:inline font-normal text-sm text-muted-foreground">מסמכים ברגע</span>
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
+            <Button asChild variant="ghost" className="h-11 px-2 sm:px-4"><Link to="/pricing">מחירים</Link></Button>
             {user ? (
               <>
-                <Button variant="ghost" className="h-11" onClick={() => navigate("/excel")}>לאפליקציה</Button>
+                <Button variant="ghost" className="h-11 px-2 sm:px-4" onClick={() => navigate("/excel")}>לאפליקציה</Button>
                 <UserMenu user={user} />
               </>
             ) : (
               <>
-                <Button variant="link" className="h-11 text-foreground" onClick={() => openAuth("login")}>התחברות</Button>
-                <Button variant="outline" className="h-11" onClick={() => openAuth("signup")}>הרשמה</Button>
+                <Button variant="link" className="h-11 px-2 text-foreground sm:px-4" onClick={() => openAuth("login")}>התחברות</Button>
+                <Button variant="outline" className="h-11 px-3 sm:px-4" onClick={() => openAuth("signup")}>הרשמה</Button>
               </>
             )}
           </div>

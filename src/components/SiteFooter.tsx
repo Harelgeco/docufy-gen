@@ -11,6 +11,7 @@ export const SiteFooter = ({ hideOn = [] }: { hideOn?: string[] }) => {
           <Link to="/#how" className="hover:text-foreground">איך זה עובד</Link>
           <Link to="/excel" className="hover:text-foreground">מצב Excel</Link>
           <Link to="/manual" className="hover:text-foreground">הזנה ידנית</Link>
+          <Link to="/pricing" className="hover:text-foreground">מחירים</Link>
           <Link to="/privacy" className="hover:text-foreground">מדיניות פרטיות</Link>
           <Link to="/terms" className="hover:text-foreground">תנאי שימוש</Link>
         </nav>

@@ -39,7 +39,10 @@ const Profile = () => {
           <Link to="/" className="inline-flex items-center gap-2 text-lg font-bold">
             <FileText className="h-6 w-6 text-primary" aria-hidden="true" /> רגע-דוק
           </Link>
-          {user && <UserMenu user={user} />}
+          <div className="flex items-center gap-1 sm:gap-2">
+            <Button asChild variant="ghost" className="h-11 px-3"><Link to="/pricing">מחירים</Link></Button>
+            {user && <UserMenu user={user} />}
+          </div>
         </div>
       </header>
       <main className="container mx-auto max-w-2xl px-4 py-12">

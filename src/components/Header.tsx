@@ -27,22 +27,21 @@ export const Header = ({ language, onLanguageChange }: HeaderProps) => {
   return (
     <header className="border-b border-border bg-card">
       <div className="container mx-auto px-4 py-4">
-        <div className={cn("flex items-center justify-between", user && "max-sm:gap-1.5")}>
-          <div className={cn("flex items-center gap-8", user && "max-sm:gap-1.5")}>
-            <Link to="/" className={cn("flex items-center gap-3", user && "max-sm:gap-1.5")}>
-              <FileText className={cn("w-8 h-8 text-primary", user && "max-sm:h-6 max-sm:w-6 max-[374px]:hidden")} />
-              <h1 className={cn("text-2xl font-bold text-foreground", user && "max-sm:whitespace-nowrap max-sm:text-lg")}>
+        <div className="flex items-center justify-between max-sm:flex-wrap max-sm:gap-y-3">
+          <div className="flex items-center gap-8 max-sm:contents">
+            <Link to="/" className="flex items-center gap-3">
+              <FileText className="w-8 h-8 text-primary" />
+              <h1 className="text-2xl font-bold text-foreground">
                 {t.appTitle}
               </h1>
             </Link>
 
             {/* Navigation */}
-            <nav className="flex items-center gap-1">
+            <nav className="flex items-center gap-1 max-sm:order-last max-sm:w-full">
               <Link
                 to="/excel"
                 className={cn(
                   "px-4 py-2 rounded-lg text-sm font-medium transition-colors",
-                  user && "max-sm:px-2 max-sm:text-center",
                   location.pathname === "/excel"
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -54,7 +53,6 @@ export const Header = ({ language, onLanguageChange }: HeaderProps) => {
                 to="/manual"
                 className={cn(
                   "px-4 py-2 rounded-lg text-sm font-medium transition-colors",
-                  user && "max-sm:px-2 max-sm:text-center",
                   location.pathname === "/manual"
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -62,10 +60,16 @@ export const Header = ({ language, onLanguageChange }: HeaderProps) => {
               >
                 {t.manualMode}
               </Link>
+              <Link
+                to="/pricing"
+                className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                {t.pricing}
+              </Link>
             </nav>
           </div>
 
-          <div className={cn("flex items-center gap-2", user && "max-sm:gap-1")}>
+          <div className="flex items-center gap-2">
             <Popover open={langOpen} onOpenChange={setLangOpen}>
               <PopoverTrigger asChild>
                 <Button
